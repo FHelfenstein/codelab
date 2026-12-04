@@ -1,0 +1,23 @@
+1.# comando para iniciar o prisma
+npx prisma init
+
+2.# comando para desinstalar o prisma
+npm uninstall prisma @prisma/client
+
+3.# comando para instalar o prisma em uma determinada versão
+
+4.# comando para criar a image docker do banco de dados postgresSQL
+docker run --name codelab-db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=codelab-db -p 5432:5432 -d postgres
+
+5.# comando para criar uma migration:
+npx prisma migrate dev --name init - migration inicial
+npx prisma migrate dev --name "nome nova migration"
+
+6.# comando para atualizar o cliente do prisma
+npx prisma generate
+
+7.# comando para gerenciar as tabelas criadas
+npx prisma studio
+
+
+

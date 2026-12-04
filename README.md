@@ -34,3 +34,28 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// Comandos para criar o projeto com NextJS - versão 15
+
+#1 - Criar projeto
+npx create-next-app@latest aqui pega a versão atualizada ou posso definir a versão desejada npx create-next-app@15.2.3
+
+#2 - Instalando o shadcn versão 2.5.0 , versão deste cusro
+npx shadcn@2.5.0 init 
+
+#3 - Instalando o componente Button do shadcn
+ npx shadcn@latest add button
+
+#4 - Trabalhando com o pacote svgr no next para que posssamos utilizar o componente de logo sem que precisar utilizar a tag <img> , neste caso devemos instalar este pacote
+npm add -D @svgr/webpack
+
+depois de instalado o pacote devemos configurar a sua utilização no arquivo next.config.ts
+
+e por final criamos o arquivo svgr.config.js , para que o svg seja responsivo e não fique com o tamanho original dentro deste arquivo configurar
+   module.exports = {
+        dimensions: false
+   }
