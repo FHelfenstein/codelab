@@ -19,6 +19,7 @@
 
 # production
 /build
+/dist
 
 # misc
 .DS_Store
@@ -46,5 +47,12 @@ next-env.d.ts
 # prisma
 src/generated/prisma
 
+# .vscode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
 
-
+# helper
+helper.txt
