@@ -20,4 +20,17 @@ npx prisma generate
 npx prisma studio
 
 
+8.# link da documentação do prisma para criar uma seed.ts
+https://www.prisma.io/docs/orm/v7/prisma-migrate/workflows/seeding
+Criado o arquivo seed.ts em /prisma/seed.ts seguindo a documentação do link
+Instalar o pacote ts-node do npm
+Criar o script no arquivo package.json para rodar o seed
+
+Exemplo do script:
+"prisma": {
+    "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
+},
+
+E por final rodar o comando: npx prisma db seed
+
 

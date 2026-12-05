@@ -9,6 +9,9 @@
     "lint": "next lint",
     "postinstall": "npx prisma migrate deploy && npx prisma generate"
   },
+  "prisma": {
+    "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
+  },
   "dependencies": {
     "@clerk/localizations": "^3.18.0",
     "@clerk/nextjs": "^7.10.10",
@@ -32,7 +35,8 @@
     "react-dropzone": "^20.2.1",
     "react-use-draggable-scroll": "^0.4.7",
     "svix": "^2.11.1",
-    "tailwind-merge": "^3.3.1"
+    "tailwind-merge": "^3.3.1",
+    "ts-node": "^10.9.2"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
