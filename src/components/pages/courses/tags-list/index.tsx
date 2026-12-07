@@ -8,7 +8,7 @@ export const CourseTagsList = async () => {
   const sortedTags = tags.sort((a, b) => a.name.localeCompare(b.name));
 
   return (
-    <DraggableScroll className='w-full flex gap-2 overflow-auto scroll-hidden mask-r-from-80% pr-28 outline-none'>
+    <DraggableScroll className='w-full flex gap-2 overflow-hidden scroll-hidden mask-r-from-80% pr-28 outline-none'>
       {sortedTags.map(tag => (
         <TagItem key={tag.id} tag={tag} />
       ))}

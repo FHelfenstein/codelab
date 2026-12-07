@@ -1,43 +1,50 @@
-import type { Metadata } from "next";
-import { Nunito } from "next/font/google";
-import { cn } from "@/lib/utils";
-import {ClerkProvider} from "@clerk/nextjs"
-import { ptBR } from "@clerk/localizations"
+import type { Metadata } from 'next';
+import { Nunito } from 'next/font/google';
+import { cn } from '@/lib/utils';
+import { ClerkProvider } from '@clerk/nextjs';
+import { setDefaultOptions } from 'date-fns';
+import { ptBR as dateFnsPtBR } from 'date-fns/locale';
+import { ptBR } from '@clerk/localizations';
 
-import "@/styles/globals.css";
-import "@/styles/clerk.css"
+setDefaultOptions({ locale: dateFnsPtBR });
+
+import '@/styles/globals.css';
+import '@/styles/clerk.css';
 
 const nunito = Nunito({
-  variable: "--font-sans",
-  subsets: ["latin"],
+  variable: '--font-sans',
+  subsets: ['latin'],
 });
 
-
 export const metadata: Metadata = {
-  title: "CodeLab",
+  title: {
+    template: '%s | CodeLab',
+    default: 'CodeLab',
+  },
+  icons: {
+    icon: '/favicon.svg',
+  },
 };
 
 type RootLayoutProps = {
-  children: React.ReactNode
-}
+  children: React.ReactNode;
+};
 
-export default function RootLayout({ children }: Readonly<RootLayoutProps>)
-{
+export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
   return (
-    <ClerkProvider 
+    <ClerkProvider
       appearance={{
         variables: {
-          colorPrimary: "hsl(160 100% 37%)",
-        }
+          colorPrimary: 'hsl(160 100% 37%)',
+        },
       }}
       localization={ptBR}
     >
-    <html lang="pt-BR" suppressHydrationWarning>
-      <body
-        className={cn(nunito.variable,"antialiased font-sans dark")}>
-        {children}
-      </body>
-    </html>      
-    </ClerkProvider>   
+      <html lang='pt-BR' suppressHydrationWarning>
+        <body className={cn(nunito.variable, 'antialiased font-sans dark')}>
+          {children}
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

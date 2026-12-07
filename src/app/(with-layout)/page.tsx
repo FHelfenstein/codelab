@@ -1,12 +1,29 @@
-import { Button } from '@/components/ui/button';
+import { CoursesList } from '@/components/pages/courses/courses-list';
+import { CourseTagsList } from '@/components/pages/courses/tags-list';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Suspense } from 'react';
 
-export default async function CoursesPage() {
+type CoursePageProps = {
+  searchParams: Promise<{ query: string; tags: string[] | string }>;
+};
+
+export default async function CoursesPage({ searchParams }: CoursePageProps) {
+  const { query, tags } = await searchParams;
+
+  const suspenseKey = JSON.stringify({ query, tags });
+
   return (
-    <div className='ml-[10px]'>
-      <h1 className='my-2'>Page - CodeLab</h1>
-      <Button variant='destructive' size='lg'>
-        Clique aqui...
-      </Button>
-    </div>
+    <>
+      <Suspense
+        key={`tags-${suspenseKey}`}
+        fallback={<Skeleton className='w-full h-[22px] min-h-[22px]' />}
+      >
+        <CourseTagsList />
+      </Suspense>
+
+      <Suspense key={suspenseKey} fallback={<Skeleton className='flex-1' />}>
+        <CoursesList query={query} tags={tags} />
+      </Suspense>
+    </>
   );
 }

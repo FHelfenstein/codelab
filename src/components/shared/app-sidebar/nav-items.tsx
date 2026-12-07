@@ -1,100 +1,109 @@
 // shadcn
-import { 
-    SidebarGroup, 
-    SidebarMenu, 
-    SidebarMenuButton, 
-    SidebarMenuItem
-} from "@/components/ui/sidebar"
-import { Separator } from "@radix-ui/react-separator"
+import {
+  SidebarGroup,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from '@/components/ui/sidebar';
+import { Separator } from '@radix-ui/react-separator';
 
 // icons - react lucide
-import { 
-    BookOpen, 
-    BookUp2, 
-    ChartArea, 
-    MessageCircle, 
-    SquareDashedBottomCode, 
-    Trophy, 
-    Users 
-} from "lucide-react"
+import {
+  BookOpen,
+  BookUp2,
+  ChartArea,
+  MessageCircle,
+  SquareDashedBottomCode,
+  Trophy,
+  Users,
+} from 'lucide-react';
 
-import Link from "next/link"
+import Link from 'next/link';
 
 // criando tipagem do NavItem
 type NavItemProps = {
-    label: string
-    path: string
-    icon: React.ElementType
-}
+  label: string;
+  path: string;
+  icon: React.ElementType;
+};
 
 const NavItems = () => {
-    
-    const navItems: NavItemProps[] = [
-        {
-            label: "Cursos",
-            path: "/",
-            icon: SquareDashedBottomCode,
-        },
-        {
-            label: "Meus cursos",
-            path: "/my-courses",
-            icon: BookUp2,
-        },
-        {
-            label: "Ranking",
-            path: "/ranking",
-            icon: Trophy,
-        },
-    ]
+  {
+    /**Aqui pegamos om perfil do usuário se Admin ou Normal */
+  }
+  //const isAdmin = user?.publicMetadata?.role === "admin";
 
-    const adminNavItems: NavItemProps[] = [
-        {
-            label: "Estatísticas",
-            path: "/admin",
-            icon: ChartArea,
-        },
-        {
-            label: "Gerenciar Cursos",
-            path: "/admin/courses",
-            icon: BookOpen,
-        },
-        {
-            label: "Gerenciar Usuários",
-            path: "/admin/users",
-            icon: Users,
-        },
-        {
-            label: "Gerenciar Comentários",
-            path: "/admin/comments",
-            icon: MessageCircle,
-        }
-    ]
-            
-    function renderNavItems(items:NavItemProps[]) {
-        return items.map((item) => (
-            <SidebarMenuItem key={item.label}>
-                <SidebarMenuButton asChild tooltip={item.label}>
-                    <Link href={item.path}>
-                        <item.icon className="text-primary group-data-[collapsible=icon]:text-white hover:text-primary transition-all"/>
-                        <span>{item.label}</span>
-                    </Link>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
-        )
-    )}
+  const isAdmin = true;
 
-    return(
-        <SidebarGroup>
-            <SidebarMenu>
-                {renderNavItems(navItems)}
-                
-                <Separator className="my-2"/>
+  const navItems: NavItemProps[] = [
+    {
+      label: 'Cursos',
+      path: '/',
+      icon: SquareDashedBottomCode,
+    },
+    {
+      label: 'Meus cursos',
+      path: '/my-courses',
+      icon: BookUp2,
+    },
+    {
+      label: 'Ranking',
+      path: '/ranking',
+      icon: Trophy,
+    },
+  ];
 
-                {renderNavItems(adminNavItems)}
+  const adminNavItems: NavItemProps[] = [
+    {
+      label: 'Estatísticas',
+      path: '/admin',
+      icon: ChartArea,
+    },
+    {
+      label: 'Gerenciar Cursos',
+      path: '/admin/courses',
+      icon: BookOpen,
+    },
+    {
+      label: 'Gerenciar Usuários',
+      path: '/admin/users',
+      icon: Users,
+    },
+    {
+      label: 'Gerenciar Comentários',
+      path: '/admin/comments',
+      icon: MessageCircle,
+    },
+  ];
 
-            </SidebarMenu>
-        </SidebarGroup>
-    )
-}
+  function renderNavItems(items: NavItemProps[]) {
+    return items.map(item => (
+      <SidebarMenuItem key={item.label}>
+        <SidebarMenuButton asChild tooltip={item.label}>
+          <Link href={item.path}>
+            <item.icon className='text-primary group-data-[collapsible=icon]:text-white hover:text-primary transition-all' />
+            <span>{item.label}</span>
+          </Link>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    ));
+  }
 
-export default NavItems
+  return (
+    <SidebarGroup>
+      <SidebarMenu>
+        {renderNavItems(navItems)}
+
+        {isAdmin && (
+          <>
+            <Separator className='my-2' />
+
+            {renderNavItems(adminNavItems)}
+          </>
+        )}
+      </SidebarMenu>
+    </SidebarGroup>
+  );
+};
+
+export default NavItems;

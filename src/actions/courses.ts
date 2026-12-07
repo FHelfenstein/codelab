@@ -1,20 +1,4 @@
-/*
-import { prisma } from "@/lib/prisma";
-import { getUser } from "./user";
-import { checkRole } from "@/lib/clerk";
-import {
-  courseModuleSchema,
-  CreateCourseFormData,
-  CreateCourseModulePayload,
-  createCourseSchema,
-  UpdateCourseFormData,
-  updateCourseSchema,
-} from "@/server/schemas/course";
-import slugify from "slugify";
-import { revalidatePath } from "next/cache";
-import { deleteFile, uploadFile } from "./upload";
-import { z } from "zod";
-import { CourseStatus } from "@/generated/prisma";
+import { prisma } from '@/lib/prisma';
 
 type GetCoursesPayload = {
   query?: string;
@@ -32,7 +16,7 @@ export const getCourses = async ({
 
   const courses = await prisma.course.findMany({
     where: {
-      status: "PUBLISHED",
+      status: 'PUBLISHED',
       tags: hasTags
         ? {
             some: {
@@ -51,7 +35,7 @@ export const getCourses = async ({
       modules: true,
     },
     orderBy: {
-      createdAt: "desc",
+      createdAt: 'desc',
     },
   });
 
@@ -60,24 +44,24 @@ export const getCourses = async ({
 
 export const getCourse = async (
   query: string,
-  queryType: "slug" | "id" = "slug"
+  queryType: 'slug' | 'id' = 'slug',
 ) => {
   const course = await prisma.course.findUnique({
     where: {
-      slug: queryType === "slug" ? query : undefined,
-      id: queryType === "id" ? query : undefined,
+      slug: queryType === 'slug' ? query : undefined,
+      id: queryType === 'id' ? query : undefined,
     },
     include: {
       modules: {
         include: {
           lessons: {
             orderBy: {
-              order: "asc",
+              order: 'asc',
             },
           },
         },
         orderBy: {
-          order: "asc",
+          order: 'asc',
         },
       },
       tags: true,
@@ -86,5 +70,3 @@ export const getCourse = async (
 
   return { course };
 };
-
-*/

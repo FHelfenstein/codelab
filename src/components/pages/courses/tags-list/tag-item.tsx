@@ -15,9 +15,13 @@ export const TagItem = ({ tag }: TagItemProps) => {
   const searchParams = useSearchParams();
 
   const currentIds = searchParams.getAll('tags');
+  console.log('Array de tags: ', currentIds);
+
   const currentQuery = searchParams.get('query');
+  console.log('Query string search-input: ', currentQuery);
 
   const isSelected = currentIds.includes(tag.id);
+  console.log(isSelected);
 
   const onSelect = () => {
     const url = qs.stringifyUrl(
