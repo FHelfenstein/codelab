@@ -37,7 +37,12 @@ export default function Layout({ children }: LayoutProps) {
       <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
-          <header className='flex h-[70px] shrink-0 border-b items-center px-6 justify-between gap-2'>
+          <header
+            className={cn(
+              'flex h-[70px] shrink-0 border-b items-center px-6 justify-between gap-2',
+              !isHomePage && 'md:hidden',
+            )}
+          >
             <div className='flex-1 flex items-center gap-4'>
               <SidebarTrigger className='flex md:hidden -ml-1' />
 

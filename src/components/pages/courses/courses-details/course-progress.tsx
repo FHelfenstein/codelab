@@ -13,7 +13,7 @@ interface CourseProgressProps {
 
 export const CourseProgress = ({ course }: CourseProgressProps) => {
   const progress = 50;
-  const hasCourse = false;
+  const hasCourse = true;
 
   return (
     <aside className='bg-muted rounded-2xl p-6 max-h-max sticky top-0'>
