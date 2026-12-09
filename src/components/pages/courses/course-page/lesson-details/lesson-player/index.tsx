@@ -1,5 +1,6 @@
 'use client';
 
+import { usePreferencesStore } from '@/stores/preferences';
 import dynamic from 'next/dynamic';
 
 const VideoPlayer = dynamic(() => import('./video-player'), { ssr: false });
@@ -9,8 +10,9 @@ type LessonPlayerProps = {
 };
 
 export const LessonPlayer = ({ lesson }: LessonPlayerProps) => {
+  const autoplay = usePreferencesStore(state => state.autoplay);
+
   const videoId = lesson.videoId;
-  const autoplay = false;
 
   return (
     <div key={videoId} className='overflow-hidden w-full aspect-video bg-black'>

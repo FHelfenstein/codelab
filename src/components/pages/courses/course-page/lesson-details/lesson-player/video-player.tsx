@@ -17,6 +17,7 @@ const VideoPlayer = ({ videoId, autoplay }: VideoPlayerProps) => {
 
   return (
     <MediaPlayer
+      key={videoId}
       title='Vídeo da Aula'
       src={`youtube/${videoId}`}
       autoPlay={autoplay && userAlreadyInteracted}
