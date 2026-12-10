@@ -1,9 +1,12 @@
 'use client';
 
+import { getCourseProgress } from '@/actions/course-progress';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { queryKeys } from '@/constants/query-keys';
 import { Course } from '@/generated/prisma';
 import { formatPrice } from '@/lib/utils';
+import { useQuery } from '@tanstack/react-query';
 import { Play, ShoppingCart } from 'lucide-react';
 import Link from 'next/link';
 
@@ -12,8 +15,15 @@ interface CourseProgressProps {
 }
 
 export const CourseProgress = ({ course }: CourseProgressProps) => {
-  const progress = 50;
   const hasCourse = true;
+
+  const { data: courseProgress } = useQuery({
+    queryKey: queryKeys.courseProgress(course.slug),
+    queryFn: () => getCourseProgress(course.slug),
+    enabled: !!course.slug && hasCourse,
+  });
+
+  const progress = courseProgress?.progress ?? 0;
 
   return (
     <aside className='bg-muted rounded-2xl p-6 max-h-max sticky top-0'>
