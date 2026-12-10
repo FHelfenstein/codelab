@@ -1,8 +1,7 @@
+import { getCourseProgress } from '@/actions/course-progress';
 import { getCourse } from '@/actions/courses';
-import { LessonDetails } from '@/components/pages/courses/course-page/lesson-details';
-import { ModulesList } from '@/components/pages/courses/course-page/modules-list';
-import { TopDetails } from '@/components/pages/courses/course-page/top-details';
-import { notFound } from 'next/navigation';
+import { Skeleton } from '@/components/ui/skeleton';
+import { notFound, redirect } from 'next/navigation';
 
 interface CoursePageProps {
   params: Promise<{ slug: string }>;
@@ -15,21 +14,29 @@ export default async function CoursePage({ params }: CoursePageProps) {
 
   if (!course) return notFound();
 
-  // TODO: verificar se o usuário possui curso
-  // TODO: validar se é um módulo existente
-  // TODO: validar se é uma aula existente
+  const { completedLessons } = await getCourseProgress(slug);
 
-  return (
-    <div className='w-full h-screen overflow-hidden grid grid-cols-[1fr_auto]'>
-      <div className='w-full h-full overflow-y-auto'>
-        <TopDetails course={course} />
+  const allLessons = course.modules.flatMap(mod => mod.lessons);
 
-        {/**LessonDetails */}
-        <LessonDetails lesson={course.modules[0].lessons[0]} />
-      </div>
+  let lessonToRedirect = allLessons[0];
 
-      {/**ModulesList */}
-      <ModulesList modules={course.modules} />
-    </div>
-  );
+  const firstUncompletedLesson = allLessons.find(lesson => {
+    const completed = completedLessons.some(
+      completedLesson => completedLesson.lessonId === lesson.id,
+    );
+
+    return !completed;
+  });
+
+  if (firstUncompletedLesson) {
+    lessonToRedirect = firstUncompletedLesson;
+  }
+
+  if (lessonToRedirect) {
+    redirect(
+      `/courses/${slug}/${lessonToRedirect.moduleId}/lesson/${lessonToRedirect.id}`,
+    );
+  }
+
+  return <Skeleton className='flex-1' />;
 }
