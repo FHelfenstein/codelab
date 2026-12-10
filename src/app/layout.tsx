@@ -10,6 +10,7 @@ setDefaultOptions({ locale: dateFnsPtBR });
 
 import '@/styles/globals.css';
 import '@/styles/clerk.css';
+import { ClientProviders } from '@/components/shared/client-provider';
 
 const nunito = Nunito({
   variable: '--font-sans',
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
     >
       <html lang='pt-BR' suppressHydrationWarning>
         <body className={cn(nunito.variable, 'antialiased font-sans dark')}>
-          {children}
+          <ClientProviders>{children}</ClientProviders>
         </body>
       </html>
     </ClerkProvider>

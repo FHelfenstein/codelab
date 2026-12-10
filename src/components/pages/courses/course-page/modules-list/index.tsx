@@ -8,6 +8,9 @@ import { usePreferencesStore } from '@/stores/preferences';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { PanelRightOpen } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { getCourseProgress } from '@/actions/course-progress';
+import { queryKeys } from '@/constants/query-keys';
 
 interface ModulesListProps {
   modules: CourseModuleWithLessons[];
@@ -16,6 +19,7 @@ interface ModulesListProps {
 export const ModulesList = ({ modules }: ModulesListProps) => {
   const params = useParams();
 
+  const courseSlug = params.slug as string;
   const moduleId = params.moduleId as string;
 
   const {
@@ -38,6 +42,14 @@ export const ModulesList = ({ modules }: ModulesListProps) => {
   const handleToggleCollapsed = () => {
     setModulesListCollapsed(!modulesListCollapsed);
   };
+
+  const { data: courseProgress } = useQuery({
+    queryKey: queryKeys.courseProgress(courseSlug),
+    queryFn: () => getCourseProgress(courseSlug),
+    enabled: !!courseSlug,
+  });
+
+  const completedLessons = courseProgress?.completedLessons ?? [];
 
   return (
     <aside
@@ -83,7 +95,11 @@ export const ModulesList = ({ modules }: ModulesListProps) => {
             onValueChange={setExpandedModule}
           >
             {modules.map(courseModule => (
-              <ModuleItem key={courseModule.id} data={courseModule} />
+              <ModuleItem
+                key={courseModule.id}
+                data={courseModule}
+                completedLessons={completedLessons}
+              />
             ))}
           </Accordion.Root>
         </>

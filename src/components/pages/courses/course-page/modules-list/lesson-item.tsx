@@ -1,18 +1,58 @@
+import {
+  markLessonAsCompleted,
+  unmarkLessonAsCompleted,
+} from '@/actions/course-progress';
 import { Tooltip } from '@/components/ui/tooltip';
+import { queryKeys } from '@/constants/query-keys';
 import { cn, formatDuration } from '@/lib/utils';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CircleCheckBig, CircleX, Video } from 'lucide-react';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 
 interface LessonItemProps {
-  lesson: CourseLesson;
+  lesson: CourseLesson & {
+    completed: boolean;
+  };
 }
 
 export const LessonItem = ({ lesson }: LessonItemProps) => {
-  const currentLessonId = 'cmxahiv8y003qclm4wcsuk0fr'; //lesson.id;
-  const completed = false;
+  const params = useParams();
+  const queryClient = useQueryClient();
+
+  const courseSlug = params.slug as string;
+  const currentLessonId = params.lessonId as string;
+
+  const lessonId = lesson.id;
+  const moduleId = lesson.moduleId;
+  const completed = lesson.completed;
 
   const PrimaryIcon = completed ? CircleCheckBig : Video;
   const SecondaryIcon = completed ? CircleX : CircleCheckBig;
+
+  const { mutate: handleCompleteLesson, isPending: isCompletingLesson } =
+    useMutation({
+      mutationFn: () => markLessonAsCompleted({ courseSlug, lessonId }),
+      onSuccess: () => {
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.courseProgress(courseSlug),
+        });
+      },
+    });
+
+  const {
+    mutate: handleUnmarkLessonAsCompleted,
+    isPending: isUnmarkingLessonAsCompleted,
+  } = useMutation({
+    mutationFn: () => unmarkLessonAsCompleted(lessonId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.courseProgress(courseSlug),
+      });
+    },
+  });
+
+  const isLoading = isCompletingLesson || isUnmarkingLessonAsCompleted;
 
   return (
     <Link
@@ -21,7 +61,7 @@ export const LessonItem = ({ lesson }: LessonItemProps) => {
         lesson.id === currentLessonId && 'text-white',
         completed && 'text-primary',
       )}
-      href={`/courses/course-slug/module-i/lesson/${lesson.id}`}
+      href={`/courses/${courseSlug}/${moduleId}/lesson/${lesson.id}`}
     >
       <Tooltip
         content={
@@ -31,6 +71,18 @@ export const LessonItem = ({ lesson }: LessonItemProps) => {
         <button
           type='button'
           className='w-4 min-w-4 h-4 relative group/lesson-button disabled:opacity-50 disabled:cursor-not-allowed'
+          disabled={isLoading}
+          onClick={event => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (completed) {
+              handleUnmarkLessonAsCompleted();
+              return;
+            }
+
+            handleCompleteLesson();
+          }}
         >
           <PrimaryIcon className='w-full h-full opacity-100 transition-all group-hover/lesson-button:opacity-0' />
           <SecondaryIcon className='absolute inset-0 w-full h-full opacity-0 transition-all group-hover/lesson-button:opacity-100' />

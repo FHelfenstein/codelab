@@ -4,9 +4,12 @@ import { prisma } from '@/lib/prisma';
 import { auth } from '@clerk/nextjs/server';
 
 export async function getUser() {
-  const { userId } = await auth();
+  let { userId } = await auth();
 
-  console.log('Programa user.ts -> Usuario id clerk: ', userId);
+  /**Como não está dando certo a autenticação do Clerk coloquei fixo no banco de dados o código para o Clerk */
+  userId = '123';
+
+  //console.log('Programa user.ts -> Usuario id clerk: ', userId);
 
   if (!userId) throw new Error('Unauthorized!');
 

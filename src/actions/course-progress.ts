@@ -8,7 +8,7 @@ interface CompleteLessonPayload {
   lessonId: string;
 }
 
-export const makeLessonAsCompleted = async ({
+export const markLessonAsCompleted = async ({
   courseSlug,
   lessonId,
 }: CompleteLessonPayload) => {
