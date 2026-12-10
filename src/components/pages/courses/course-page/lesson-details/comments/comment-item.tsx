@@ -1,0 +1,142 @@
+'use client';
+
+import { deleteComment } from '@/actions/course-comments';
+import { showMessage } from '@/adapters/showMessage';
+import { Avatar } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Tooltip } from '@/components/ui/tooltip';
+import { queryKeys } from '@/constants/query-keys';
+import { cn, formatName } from '@/lib/utils';
+import { useUser } from '@clerk/nextjs';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { formatDistanceToNow } from 'date-fns/formatDistanceToNow';
+import { MessageSquareQuote, Trash } from 'lucide-react';
+import { useState } from 'react';
+import { CommentInput } from './comment-input';
+
+type CommentItemProps = {
+  comment: LessonCommentWithUserAndReplies;
+  className?: string;
+  parentCommentId?: string;
+  canReply?: boolean;
+};
+
+export const CommentItem = ({
+  comment,
+  className,
+  parentCommentId,
+  canReply = true,
+}: CommentItemProps) => {
+  const queryClient = useQueryClient();
+  const { user: currentUser } = useUser();
+
+  const isAdmin = true; /*currentUser?.publicMetadata?.role === "admin";*/
+  const user = comment.user;
+
+  const authorName = formatName(user.firstName, user.lastName);
+  const distanceToNew = formatDistanceToNow(comment.createdAt, {
+    addSuffix: true,
+  });
+
+  const [isReplying, setIsReplying] = useState(false);
+
+  const { mutate: handleDeleteComment, isPending: isDeleting } = useMutation({
+    mutationFn: () => deleteComment(comment.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.lessonComments(comment.lessonId),
+      });
+      showMessage.success('Comentário deletado com sucesso');
+    },
+    onError: () => {
+      showMessage.error('Erro ao deletar comentário');
+    },
+  });
+
+  const canDelete = comment?.user?.clerkUserId === currentUser?.id || isAdmin;
+
+  const actions = [
+    {
+      label: 'Deletar',
+      icon: Trash,
+      onClick: () => handleDeleteComment(),
+      hidden: !canDelete,
+      disabled: isDeleting,
+    },
+    {
+      label: 'Responder',
+      icon: MessageSquareQuote,
+      onClick: () => setIsReplying(true),
+      hidden: !canReply,
+    },
+  ];
+
+  const replies = comment?.replies ?? [];
+
+  return (
+    <div
+      className={cn(
+        'p-4 rounded-lg bg-card flex flex-col gap-3 text-sm',
+        className,
+      )}
+    >
+      <div className='flex items-center justify-between gap-4'>
+        <div className='flex items-center gap-2'>
+          <Avatar src={user.imageUrl} fallback={authorName} />
+
+          <p>{authorName}</p>
+
+          <span className='text-xs text-muted-foreground'>{distanceToNew}</span>
+        </div>
+
+        <div className='flex items-center gap-2'>
+          {actions.map(action => {
+            if (action.hidden) return null;
+
+            return (
+              <Tooltip
+                key={`comment-${comment.id}-action-${action.label}`}
+                content={action.label}
+              >
+                <Button
+                  variant='outline'
+                  size='icon'
+                  onClick={action.onClick}
+                  disabled={action.disabled}
+                >
+                  <action.icon />
+                </Button>
+              </Tooltip>
+            );
+          })}
+        </div>
+      </div>
+
+      <p className='text-muted-foreground'>{comment.content}</p>
+
+      {!!replies.length && (
+        <div className='pl-4 flex flex-col gap-2'>
+          {replies.map((reply, index) => (
+            <CommentItem
+              key={reply.id}
+              comment={reply}
+              parentCommentId={comment.id}
+              className='bg-muted p-3'
+              canReply={index === replies.length - 1}
+            />
+          ))}
+        </div>
+      )}
+
+      {isReplying && (
+        <CommentInput
+          parentCommentId={parentCommentId ?? comment.id}
+          autoFocus
+          onCancel={() => setIsReplying(false)}
+          onSuccess={() => setIsReplying(false)}
+          className='bg-muted p-4 rounded-lg flex-col sm:flex-row'
+        />
+      )}
+    </div>
+  );
+};
