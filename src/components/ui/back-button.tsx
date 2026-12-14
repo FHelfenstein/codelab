@@ -18,7 +18,7 @@ export const BackButton = ({ className, ...props }: BackButtonProps) => {
       {...props}
       type='button'
       className={cn(
-        'flex flex-row items-center gap-2 sm:text-sm text-muted-foreground hover:text-primary transition-all max-w-max',
+        'flex flex-row items-center gap-2 sm:text-sm text-muted-foreground hover:text-primary transition-all max-w-max ',
         className,
       )}
       onClick={handleBack}

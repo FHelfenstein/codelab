@@ -1,5 +1,7 @@
 'use client';
 
+import 'react-credit-cards-2/dist/es/styles-compiled.css';
+
 import { Dialog } from '@/components/ui/dialog';
 import PixIcon from '@/app/assets/pix.svg';
 import { ArrowRight, CreditCard } from 'lucide-react';
@@ -42,6 +44,10 @@ export const CheckoutDialog = ({
     setStep(2);
   };
 
+  const handleBack = () => {
+    setStep(1);
+  };
+
   return (
     <Dialog
       open={open}
@@ -80,9 +86,13 @@ export const CheckoutDialog = ({
             </div>
           )}
 
-          {step === 2 && paymentMethod === 'CREDIT CARD' && <CreditCardForm />}
+          {step === 2 && paymentMethod === 'CREDIT CARD' && (
+            <CreditCardForm onBack={handleBack} />
+          )}
 
-          {step === 2 && paymentMethod === 'PIX' && <PixForm />}
+          {step === 2 && paymentMethod === 'PIX' && (
+            <PixForm onBack={handleBack} />
+          )}
         </div>
       }
     />

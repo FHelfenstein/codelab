@@ -96,9 +96,7 @@ export const creditCardCheckoutFormSchema = z.object({
     .regex(/^\d{5}-?\d{3}$/, {
       message: 'CEP inválido.',
     }),
-  addressNumber: z.string().nonempty({
-    message: 'Digite o número do endereço.',
-  }),
+  addressNumber: z.string().optional(),
   phone: z
     .string()
     .nonempty({
