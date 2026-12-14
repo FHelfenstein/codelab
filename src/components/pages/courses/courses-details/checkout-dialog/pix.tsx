@@ -34,6 +34,7 @@ export const PixForm = ({ onBack }: PixFormProps) => {
 
   const onSubmit = async (data: FormData) => {
     console.log(data);
+    console.log('Gravando dados do QR-CODE');
   };
 
   const handleBack = () => {

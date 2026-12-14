@@ -101,7 +101,7 @@ export const CreditCardForm = ({ onBack }: CreditCardFormProps) => {
               placeholder='Validade'
               mask='__/__'
             />
-            <InputField name='cardCVV' placeholder='CVV' mask='___' />
+            <InputField name='cardCvv' placeholder='CVV' mask='___' />
 
             <FormField name='installments'>
               {({ field }) => (
