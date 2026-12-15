@@ -1,0 +1,39 @@
+
+Dados de Cartões:
+
+Itaú Personalite Fernando: 5234 3102 8390 3383 Validade: 12/32 CVV: 421
+Nubank...................: 5162 9227 5983 0977 Validade: 10/28 CVC: 929
+
+
+Passo a passo para integração com Asaas
+
+
+1. Criar uma conta no ambiente sandbox (Ambiente de testes do Asaas) , informando um e-Mail e senha para criação da conta
+
+	1.1 Conta Asaas para teste
+
+		Email......: fc2con@gmail.com
+		Senha ASAAS: HelFer@155!
+
+2. Após conta criada aprovar a conta , anexar dois documentos , aceitas os códigos de envio enviados para o telefone celular e para o email
+
+3. Tendo a conta aprovada , poderá ser gerenciado as cobranças dentro do ambiente sandbox do ASAAS , acessar a documentação da api do Asaas para poder desenvolver a integração.
+	
+	3.1 Link da documentação
+	
+	Link: https://docs.asaas.com
+
+4. Antes de criar uma cobrança, você precisa de um cliente.
+	
+	4.1 É obrigatório criar um cliente (customer) , acessando o endpoint da API do asaas /customers method: POST , o payload deverá conter:
+		
+		nome , email , cpfCnpj(somente números) , postalCode(CEP somente números) , número da residência
+		
+5. Após criar o cliente e associar esse ID a minha aplicação , precisamos criar o payload de cobrança de pagamento aonde deveremos acessar o endpoint da API do asaas /payments method: POST, o payload deverá conter:
+
+		cliente Id, tipo de pagamento fixo "PIX" , valor , data de vencimento , descrição , referência externa (identificador único dentro da sua aplicação) , aqui neste exemplo o Id do curso
+
+6. Sendo retornado uma resposta de sucesso é retornado a informação invoiceID , para gerar o QR-Code e confirmar o pagamento.
+
+
+

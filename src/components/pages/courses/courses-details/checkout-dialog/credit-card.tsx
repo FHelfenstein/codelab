@@ -116,7 +116,7 @@ export const CreditCardForm = ({ onBack }: CreditCardFormProps) => {
             <Separator className='col-span-full my-1 sm:my-2' />
 
             <div className='col-span-full grid sm:grid-cols-[1.4fr_1fr_1fr] gap-2'>
-              <InputField name='address' placeholder='Endereço (Opcional' />
+              <InputField name='address' placeholder='Endereço (Opcional)' />
               <InputField name='addressNumber' placeholder='Número' />
               <InputField
                 name='postalCode'
