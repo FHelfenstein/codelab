@@ -140,7 +140,7 @@ export const CreditCardForm = ({
         courseId: course.id,
       }),
       {
-        loading: 'Processando pagamento...',
+        loading: 'Processando pagamento com cartão de crédito...',
       },
     );
   };

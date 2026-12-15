@@ -10,6 +10,9 @@ import { Button } from '@/components/ui/button';
 import { cn } from 'cn';
 import { CreditCardForm } from './credit-card';
 import { PixForm } from './pix';
+import { useUser } from '@clerk/nextjs';
+import { usePathname, useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
 interface CheckoutDialogProps {
   open: boolean;
@@ -35,12 +38,22 @@ export const CheckoutDialog = ({
   setOpen,
   course,
 }: CheckoutDialogProps) => {
+  const { user } = useUser();
+
+  const pathname = usePathname();
+  const router = useRouter();
+
   const [paymentMethod, setPaymentMethod] = useState<'PIX' | 'CREDIT CARD'>(
     'PIX',
   );
   const [step, setStep] = useState(1);
 
   const handleContinue = () => {
+    if (!user) {
+      toast.info('Faça login ou crie uma conta para prosseguir com a compra');
+      router.push(`/auth/sign-in?redirect_url=${pathname}?checkout=true`);
+      return;
+    }
     setStep(2);
   };
 

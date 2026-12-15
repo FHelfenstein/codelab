@@ -10,13 +10,21 @@ import { useQuery } from '@tanstack/react-query';
 import { Play, ShoppingCart } from 'lucide-react';
 import Link from 'next/link';
 import { CheckoutDialog } from './checkout-dialog';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 interface CourseProgressProps {
   course: Course;
 }
 
 export const CourseProgress = ({ course }: CourseProgressProps) => {
+  const searchParams = useSearchParams();
+  const checkoutParams = searchParams.get('checkout');
+
+  useEffect(() => {
+    if (checkoutParams === 'true') setShowCheckoutDialog(true);
+  }, [checkoutParams]);
+
   const hasCourse = false;
   const [showCheckoutDialog, setShowCheckoutDialog] = useState(false);
 
