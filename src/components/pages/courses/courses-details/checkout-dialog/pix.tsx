@@ -96,7 +96,7 @@ export const PixForm = ({ onBack, course, onClose }: PixFormProps) => {
     mutationFn: getInvoiceStatus,
   });
 
-  /**Criação do pix - agendando o pagamento no asaas */
+  /**Criação do pix - agendando o pagamento no asaas - criando a fagtura INVOICE */
   const { mutateAsync: handleCreateInvoice, isPending: isCreatingInvoice } =
     useMutation({
       mutationFn: createPixCheckout,
@@ -124,11 +124,8 @@ export const PixForm = ({ onBack, course, onClose }: PixFormProps) => {
 
     toast.promise(
       handleCreateInvoice({
+        ...data,
         courseId: course.id,
-        cpf: data.cpf,
-        postalCode: data.postalCode,
-        name: data.name,
-        addressNumber: data.addressNumber,
       }),
       { loading: 'Gerando QR Code...' },
     );
@@ -141,6 +138,7 @@ export const PixForm = ({ onBack, course, onClose }: PixFormProps) => {
     toast.success('Copiado para a área de transferência');
   };
 
+  /**Confirmando se o pagamento foi recebido na API Asaas */
   const handleConfirmPayment = async () => {
     if (!invoiceId) return;
 
@@ -154,6 +152,8 @@ export const PixForm = ({ onBack, course, onClose }: PixFormProps) => {
     setCheckStatusIsDisabled(false);
 
     const { status } = await handleGetStatus(invoiceId);
+
+    console.log('STATUS do pagamento: ', status);
 
     switch (status) {
       case 'PENDING':

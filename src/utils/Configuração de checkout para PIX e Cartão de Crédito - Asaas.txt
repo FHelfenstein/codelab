@@ -18,22 +18,41 @@ Passo a passo para integração com Asaas
 2. Após conta criada aprovar a conta , anexar dois documentos , aceitas os códigos de envio enviados para o telefone celular e para o email
 
 3. Tendo a conta aprovada , poderá ser gerenciado as cobranças dentro do ambiente sandbox do ASAAS , acessar a documentação da api do Asaas para poder desenvolver a integração.
-	
+
 	3.1 Link da documentação
-	
+
 	Link: https://docs.asaas.com
 
 4. Antes de criar uma cobrança, você precisa de um cliente.
-	
+
 	4.1 É obrigatório criar um cliente (customer) , acessando o endpoint da API do asaas /customers method: POST , o payload deverá conter:
-		
+
 		nome , email , cpfCnpj(somente números) , postalCode(CEP somente números) , número da residência
-		
+
 5. Após criar o cliente e associar esse ID a minha aplicação , precisamos criar o payload de cobrança de pagamento aonde deveremos acessar o endpoint da API do asaas /payments method: POST, o payload deverá conter:
 
 		cliente Id, tipo de pagamento fixo "PIX" , valor , data de vencimento , descrição , referência externa (identificador único dentro da sua aplicação) , aqui neste exemplo o Id do curso
 
 6. Sendo retornado uma resposta de sucesso é retornado a informação invoiceID , para gerar o QR-Code e confirmar o pagamento.
+
+7. Para poder testar pagamentos de cartões de crédito o Asaas disponibiliza em sua documentação alguns cartões para sucesso no pagamento e outro para erros
+
+  7.1 Sucesso:
+    Número do cartão: 4444 4444 4444 4444
+    CVV.............: 123
+    Validade........: Posterior a data atual do dia do teste
+
+
+  7.2 Erro:
+    Bandeira MASTERCARD
+      Número do cartão: 5184 0197 4037 3151
+      CVV.............: 123
+      Validade........: Posterior a data atual do dia do teste
+
+    Bandeira VISA
+      Número do cartão: 4916 5613 5824 0741
+      CVV.............: 123
+      Validade........: Posterior a data atual do dia do teste
 
 
 

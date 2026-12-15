@@ -91,7 +91,11 @@ export const CheckoutDialog = ({
           )}
 
           {step === 2 && paymentMethod === 'CREDIT CARD' && (
-            <CreditCardForm onBack={handleBack} />
+            <CreditCardForm
+              onBack={handleBack}
+              onClose={handleClose}
+              course={course}
+            />
           )}
 
           {step === 2 && paymentMethod === 'PIX' && (

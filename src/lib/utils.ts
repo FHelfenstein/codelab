@@ -60,16 +60,17 @@ export const unMockValue = (value: string) => {
 };
 
 export const calculateInstallmentOptions = (price: number) => {
-  const gatewayFeePercentage = 0.0399; // 3.99% Asaas;
-  const gatewayFixedFee = 0.8; // 0.49 Asaas;
-  const maxInstallments = 12;
-  const noInterestInstallments = 6;
+  const gatewayFeePercentage = 0.0399; // 3.99% Asaas; taxa a ser cobrada quando parcelamento
+  const gatewayFixedFee = 0.8; // 0.49 Asaas; // taxa de juros fixa
+  const maxInstallments = 12; // numero máximo de parcelas
+  const noInterestInstallments = 6; // numéro de parcelas sem cobrança de juros
 
   const installmentOptions: InstallmentOption[] = [];
 
   for (let i = 1; i <= maxInstallments; i++) {
     let total = price;
 
+    /**atingiu o número de limite de parcelas sem juros a partir da parcela 7 cobrar juros */
     if (i > noInterestInstallments) {
       total += total * gatewayFeePercentage + gatewayFixedFee;
     }
