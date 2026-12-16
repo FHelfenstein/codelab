@@ -1,6 +1,7 @@
 'use server';
 
 import { prisma } from '@/lib/prisma';
+import { getUser } from './user';
 
 type GetCoursesPayload = {
   query?: string;
@@ -71,4 +72,34 @@ export const getCourse = async (
   });
 
   return { course };
+};
+
+export const getPurchasedCourses = async (detailed = false) => {
+  const { userId } = await getUser();
+
+  if (!userId) return [];
+
+  const purchasedCourses = await prisma.coursePurchase.findMany({
+    where: {
+      userId,
+    },
+    include: {
+      course: detailed
+        ? {
+            include: {
+              tags: true,
+              modules: true,
+            },
+          }
+        : true,
+    },
+  });
+
+  return purchasedCourses.map(purchase => purchase.course);
+};
+
+export const getPurchasedCoursesWithDetails = async () => {
+  const purchasedCourses = await getPurchasedCourses(true);
+
+  return purchasedCourses as CourseWithTagsAndModules[];
 };

@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { CheckoutDialog } from './checkout-dialog';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { getPurchasedCourses } from '@/actions/courses';
 
 interface CourseProgressProps {
   course: Course;
@@ -25,8 +26,16 @@ export const CourseProgress = ({ course }: CourseProgressProps) => {
     if (checkoutParams === 'true') setShowCheckoutDialog(true);
   }, [checkoutParams]);
 
-  const hasCourse = false;
   const [showCheckoutDialog, setShowCheckoutDialog] = useState(false);
+
+  const { data: purchasedCourses } = useQuery({
+    queryKey: queryKeys.purchasedCourses,
+    queryFn: () => getPurchasedCourses(),
+  });
+
+  const hasCourse = purchasedCourses?.some(
+    purchasedCourse => purchasedCourse.id === course.id,
+  );
 
   const { data: courseProgress } = useQuery({
     queryKey: queryKeys.courseProgress(course.slug),

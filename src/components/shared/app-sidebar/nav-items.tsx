@@ -1,11 +1,14 @@
 // shadcn
+import { getPurchasedCourses } from '@/actions/courses';
 import {
   SidebarGroup,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { queryKeys } from '@/constants/query-keys';
 import { Separator } from '@radix-ui/react-separator';
+import { useQuery } from '@tanstack/react-query';
 
 // icons - react lucide
 import {
@@ -35,17 +38,26 @@ const NavItems = () => {
 
   const isAdmin = true;
 
+  const { data: purchasedCourses } = useQuery({
+    queryKey: queryKeys.purchasedCourses,
+    queryFn: () => getPurchasedCourses(),
+  });
+
   const navItems: NavItemProps[] = [
     {
       label: 'Cursos',
       path: '/',
       icon: SquareDashedBottomCode,
     },
-    {
-      label: 'Meus cursos',
-      path: '/my-courses',
-      icon: BookUp2,
-    },
+    ...(!!purchasedCourses?.length
+      ? [
+          {
+            label: 'Meus Cursos',
+            path: '/my-courses',
+            icon: BookUp2,
+          },
+        ]
+      : []),
     {
       label: 'Ranking',
       path: '/ranking',

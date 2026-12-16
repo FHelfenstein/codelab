@@ -39,6 +39,8 @@ export const createLessonComment = async ({
 }: CreateLessonCommentPayload) => {
   const { userId, user } = await getUser();
 
+  if (!userId) return [];
+
   if (content.length > 500) {
     throw new Error('Comentário deve ter no máximo 500 caracteres');
   }
@@ -53,7 +55,6 @@ export const createLessonComment = async ({
     throw new Error('Curso não encontrado');
   }
 
-  /*
   const userHasCourse = await prisma.coursePurchase.findFirst({
     where: {
       courseId: course.id,
@@ -64,7 +65,6 @@ export const createLessonComment = async ({
   if (!userHasCourse) {
     throw new Error('Você não possui acesso a este curso');
   }
-  */
 
   const lesson = await prisma.courseLesson.findUnique({
     where: {

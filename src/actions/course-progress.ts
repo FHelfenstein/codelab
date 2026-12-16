@@ -24,6 +24,17 @@ export const markLessonAsCompleted = async ({
     throw new Error('Course not found!');
   }
 
+  const userHasCourse = await prisma.coursePurchase.findFirst({
+    where: {
+      courseId: course.id,
+      userId,
+    },
+  });
+
+  if (!userHasCourse) {
+    throw new Error('Você não possui acesso a este curso');
+  }
+
   const isAlreadyCompleted = await prisma.completedLesson.findFirst({
     where: {
       lessonId,
