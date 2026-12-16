@@ -3,11 +3,34 @@
 import { prisma } from '@/lib/prisma';
 import { auth } from '@clerk/nextjs/server';
 
-export async function getUser() {
+type FilledUser = {
+  user: NonNullable<Awaited<ReturnType<typeof prisma.user.findUnique>>>;
+  clerkUserId: string;
+  userId: string;
+};
+
+type EmptyUser = {
+  user: null;
+  clerkUserId: null;
+  userId: null;
+};
+
+export function getUser(throwError?: true): Promise<FilledUser>;
+export function getUser(throwError: false): Promise<FilledUser | EmptyUser>;
+
+export async function getUser(throwError = true) {
   let { userId } = await auth();
 
   /**Como não está dando certo a autenticação do Clerk coloquei fixo no banco de dados o código para o Clerk */
   userId = '123';
+
+  const emptyUser: EmptyUser = { user: null, clerkUserId: null, userId: null };
+
+  if (!userId) {
+    if (!throwError) return emptyUser;
+
+    throw new Error('Unauthorized');
+  }
 
   const user = await prisma.user.findUnique({
     where: {
@@ -16,6 +39,8 @@ export async function getUser() {
   });
 
   if (!user) {
+    if (!throwError) return emptyUser;
+
     throw new Error('User not found');
   }
 

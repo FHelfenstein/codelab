@@ -75,7 +75,7 @@ export const getCourse = async (
 };
 
 export const getPurchasedCourses = async (detailed = false) => {
-  const { userId } = await getUser();
+  const { userId } = await getUser(false);
 
   if (!userId) return [];
 
