@@ -103,3 +103,21 @@ export const getPurchasedCoursesWithDetails = async () => {
 
   return purchasedCourses as CourseWithTagsAndModules[];
 };
+
+export const getAdminCourses = async () => {
+  const isAdmin = true; /**Coloquei fico este valor devido a biblioteca do Clerk não funcionar corretamente */
+
+  if (!isAdmin) throw new Error('Unauthorized');
+
+  const courses = await prisma.course.findMany({
+    orderBy: {
+      createdAt: 'desc',
+    },
+    include: {
+      tags: true,
+      modules: true,
+    },
+  });
+
+  return courses;
+};

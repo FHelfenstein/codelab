@@ -10,6 +10,7 @@ type PlatformNotification = import('@/generated/prisma').Notification;
 type CourseWithTagsAndModules = Course & {
   tags: CourseTag[];
   modules: CourseModule[];
+  actions?: string | null;
 };
 
 type CourseModuleWithLessons = CourseModule & {
@@ -51,4 +52,11 @@ type RankingUser = {
   name: string;
   imageUrl?: string | null;
   completedLessons: number;
+};
+
+type PaginationDynamic = {
+  pageSize: number;
+  pageIndex: number;
+  totalPages: number;
+  totalRows: number;
 };

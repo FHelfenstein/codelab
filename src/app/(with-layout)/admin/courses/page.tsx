@@ -1,7 +1,26 @@
-export default function AdminCoursePage() {
+import { getAdminCourses } from '@/actions/courses';
+import { CoursesTable } from '@/components/pages/admin/courses-table';
+import { Button } from '@/components/ui/button';
+import { Plus } from 'lucide-react';
+import Link from 'next/link';
+
+export default async function AdminCoursesPage() {
+  const courses = await getAdminCourses();
+
   return (
     <>
-      <h1>Gerenciar cursos</h1>
+      <div className='flex flex-row items-center justify-between'>
+        <h1 className='text-3xl font-bold'>Cursos</h1>
+
+        <Link passHref href='/admin/courses/create'>
+          <Button>
+            Adicionar Curso
+            <Plus />
+          </Button>
+        </Link>
+      </div>
+
+      <CoursesTable courses={courses} />
     </>
   );
 }
