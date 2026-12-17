@@ -255,16 +255,16 @@ export const createCreditCardCheckout = async (
       });
     }
 
-    console.error(error?.response?.data);
+    //console.error(error?.response?.data);
 
     const firstErrorDescription =
       (error?.response?.data?.errors?.[0]?.description as string) ?? '';
 
     if (firstErrorDescription.includes('não autorizada')) {
       throw new ServerError({
-        code: 'NOT_AUTHORIZED',
         message:
           'Transação não autorizada. Verifique os dados do cartão de crédito e tente novamente.',
+        code: 'NOT_AUTHORIZED',
       });
     }
 

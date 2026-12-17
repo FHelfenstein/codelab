@@ -55,8 +55,14 @@ export const formatStatus = (status: CourseStatus) => {
   }
 };
 
+/**Esta função retorna número de 0 até 9 e letras e a até z - padrão insensitive considerando letras maiúsculas porém remove letras que tenham acentuação */
 export const unMockValue = (value: string) => {
   return value.replace(/[^0-9a-z]/gi, '');
+};
+
+/**Esta função retorna número de 0 até 9 e letras e a até z - padrão Unicode aceitando letras com acentuação */
+export const unMockValueAccentuation = (value: string) => {
+  return value.replace(/[^\p{L}\p{N}]/gu, '');
 };
 
 export const calculateInstallmentOptions = (price: number) => {

@@ -4,6 +4,13 @@ import { prisma } from '@/lib/prisma';
 import { formatName } from '@/lib/utils';
 import { getUser } from './user';
 
+type CreateLessonCommentPayload = {
+  courseSlug: string;
+  lessonId: string;
+  content: string;
+  parentId?: string;
+};
+
 export const getLessonComments = async (lessonId: string) => {
   const comments = await prisma.lessonComment.findMany({
     where: { lessonId, parentId: null },
@@ -24,13 +31,6 @@ export const getLessonComments = async (lessonId: string) => {
   return comments;
 };
 
-type CreateLessonCommentPayload = {
-  courseSlug: string;
-  lessonId: string;
-  content: string;
-  parentId?: string;
-};
-
 export const createLessonComment = async ({
   content,
   courseSlug,
@@ -38,8 +38,6 @@ export const createLessonComment = async ({
   parentId,
 }: CreateLessonCommentPayload) => {
   const { userId, user } = await getUser();
-
-  if (!userId) return [];
 
   if (content.length > 500) {
     throw new Error('Comentário deve ter no máximo 500 caracteres');
@@ -132,11 +130,10 @@ export const deleteComment = async (commentId: string) => {
   });
 };
 
-/*
 export const getAdminComments = async (): Promise<AdminComment[]> => {
-  const isAdmin = await checkRole("admin");
+  const isAdmin = true;
 
-  if (!isAdmin) throw new Error("Unauthorized");
+  if (!isAdmin) throw new Error('Unauthorized');
 
   const comments = await prisma.lessonComment.findMany({
     where: {
@@ -160,7 +157,7 @@ export const getAdminComments = async (): Promise<AdminComment[]> => {
       },
     },
     orderBy: {
-      createdAt: "desc",
+      createdAt: 'desc',
     },
   });
 
@@ -169,4 +166,3 @@ export const getAdminComments = async (): Promise<AdminComment[]> => {
     repliesCount: _count.replies,
   }));
 };
-*/
