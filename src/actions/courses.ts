@@ -2,6 +2,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { getUser } from './user';
+import { CreateCourseFormData } from '@/server/schemas/course';
 
 type GetCoursesPayload = {
   query?: string;
@@ -120,4 +121,34 @@ export const getAdminCourses = async () => {
   });
 
   return courses;
+};
+
+export const getCourseTags = async () => {
+  const tags = await prisma.courseTag.findMany({
+    orderBy: {
+      name: 'asc',
+    },
+  });
+
+  return tags;
+};
+
+export const createCourseTag = async (name: string) => {
+  const isAdmin = true;
+
+  if (!isAdmin) throw new Error('Unauthorized');
+
+  const tag = await prisma.courseTag.create({
+    data: { name },
+  });
+
+  return tag;
+};
+
+export const createCourse = async (rawData: CreateCourseFormData) => {
+  const isAdmin = true;
+
+  if (!isAdmin) throw new Error('Unauthorized');
+
+  console.log(rawData);
 };

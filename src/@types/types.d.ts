@@ -53,10 +53,3 @@ type RankingUser = {
   imageUrl?: string | null;
   completedLessons: number;
 };
-
-type PaginationDynamic = {
-  pageSize: number;
-  pageIndex: number;
-  totalPages: number;
-  totalRows: number;
-};
