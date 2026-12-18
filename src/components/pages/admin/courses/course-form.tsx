@@ -10,8 +10,21 @@ import {
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Separator } from '@/components/ui/separator';
 import { useForm } from 'react-hook-form';
+import MultipleSelector, { Option } from '@/components/ui/multiple-selector';
+import { FormField } from '@/components/ui/form/field';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@/constants/query-keys';
+import { createCourseTag, getCourseTags } from '@/actions/courses';
+import { useMemo } from 'react';
+import { SelectField } from '@/components/ui/form/select-field';
+import { formatDifficulty } from '@/lib/utils';
+import { CourseDifficulty } from '@/generated/prisma';
+import { Button } from '@/components/ui/button';
 
 export const CourseForm = () => {
+  const queryClient = useQueryClient();
+  const isEditing = false;
+
   const form = useForm<CreateCourseFormData>({
     resolver: zodResolver(createCourseSchema),
     defaultValues: {
@@ -27,7 +40,70 @@ export const CourseForm = () => {
     },
   });
 
-  const { handleSubmit } = form;
+  const { handleSubmit, setValue, watch } = form;
+
+  const tagIds =
+    watch('tagIds'); /**pega em tempo real todos os Id´s de tag´s */
+
+  const { mutate: handleCreateTag, isPending: isAddtingTag } = useMutation({
+    mutationFn: createCourseTag,
+    onSuccess: newTag => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.courseTags });
+
+      setValue('tagIds', [...tagIds, newTag.id], { shouldValidate: true });
+    },
+  });
+
+  const { data: tagsData } = useQuery({
+    queryKey: queryKeys.courseTags,
+    queryFn: () => getCourseTags(),
+  });
+
+  const tagsOptions = useMemo(() => {
+    if (!Array.isArray(tagsData)) return [];
+    return tagsData.map(tag => ({
+      label: tag.name,
+      value: tag.id,
+    }));
+  }, [tagsData]);
+
+  const selectedTags = useMemo(() => {
+    return tagsOptions.filter(tag => tagIds.includes(tag.value));
+  }, [tagsOptions, tagIds]);
+
+  const difficultyOptions = [
+    {
+      label: formatDifficulty(CourseDifficulty.EASY),
+      value: CourseDifficulty.EASY,
+    },
+    {
+      label: formatDifficulty(CourseDifficulty.MEDIUM),
+      value: CourseDifficulty.MEDIUM,
+    },
+    {
+      label: formatDifficulty(CourseDifficulty.HARD),
+      value: CourseDifficulty.HARD,
+    },
+  ];
+
+  const handleChangeTags = (value: Option[]) => {
+    const tagToCreate = value.find(
+      tag => !tagsOptions.find(t => t.value === tag.value),
+    );
+
+    if (tagToCreate) {
+      handleCreateTag(tagToCreate.value);
+      return;
+    }
+
+    setValue(
+      'tagIds',
+      value.map(option => option.value),
+      {
+        shouldValidate: true,
+      },
+    );
+  };
 
   const onSubmit = (data: CreateCourseFormData) => {
     console.log(data);
@@ -67,6 +143,33 @@ export const CourseForm = () => {
             label='Preço promocional (opcional)'
             placeholder='Preço promocional'
           />
+          <FormField name='tagIds' label='Tags'>
+            {() => (
+              <MultipleSelector
+                options={tagsOptions}
+                placeholder='Selecione as tags'
+                creatable
+                onChange={value => {
+                  handleChangeTags(value);
+                }}
+                value={selectedTags}
+                disabled={isAddtingTag}
+              />
+            )}
+          </FormField>
+          <SelectField
+            name='difficulty'
+            label='Dificuldade'
+            options={difficultyOptions}
+          />
+
+          <Separator className='my-2 col-span-full' />
+
+          <div className='col-span-full flex justify-end'>
+            <Button type='submit' disabled={undefined}>
+              {isEditing ? 'Salvar alterações' : 'Criar curso'}
+            </Button>
+          </div>
         </form>
       </Form>
     </>

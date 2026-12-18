@@ -129,7 +129,6 @@ export const getCourseTags = async () => {
       name: 'asc',
     },
   });
-
   return tags;
 };
 
