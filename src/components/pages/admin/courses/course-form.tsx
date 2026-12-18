@@ -20,6 +20,7 @@ import { SelectField } from '@/components/ui/form/select-field';
 import { formatDifficulty } from '@/lib/utils';
 import { CourseDifficulty } from '@/generated/prisma';
 import { Button } from '@/components/ui/button';
+import { Dropzone } from '@/components/ui/dropzone';
 
 export const CourseForm = () => {
   const queryClient = useQueryClient();
@@ -162,6 +163,15 @@ export const CourseForm = () => {
             label='Dificuldade'
             options={difficultyOptions}
           />
+          <FormField
+            name='thumbnail'
+            label='Thumbnail'
+            className='col-span-full'
+          >
+            {({ field }) => (
+              <Dropzone file={field.value} setFile={field.onChange} />
+            )}
+          </FormField>
 
           <Separator className='my-2 col-span-full' />
 
