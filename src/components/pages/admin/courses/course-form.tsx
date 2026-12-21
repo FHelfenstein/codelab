@@ -21,6 +21,8 @@ import { formatDifficulty } from '@/lib/utils';
 import { CourseDifficulty } from '@/generated/prisma';
 import { Button } from '@/components/ui/button';
 import { Dropzone } from '@/components/ui/dropzone';
+import { Editor } from '@/components/ui/editor';
+import { ModulesList } from './modules-list';
 
 export const CourseForm = () => {
   const queryClient = useQueryClient();
@@ -173,7 +175,18 @@ export const CourseForm = () => {
             )}
           </FormField>
 
+          <FormField
+            name='description'
+            label='Descrição'
+            className='col-span-full'
+          >
+            {({ field }) => (
+              <Editor value={field.value} onChange={field.onChange} />
+            )}
+          </FormField>
+
           <Separator className='my-2 col-span-full' />
+          <ModulesList />
 
           <div className='col-span-full flex justify-end'>
             <Button type='submit' disabled={undefined}>

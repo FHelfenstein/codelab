@@ -1,6 +1,13 @@
 import { CourseDifficulty } from '@/generated/prisma';
 import { z } from 'zod';
 
+export const moduleSchema = z.object({
+  title: z.string().nonempty({ message: 'Campo obrigatório' }),
+  description: z.string().nonempty({ message: 'Campo obrigatório' }),
+});
+
+export type ModuleFormData = z.infer<typeof moduleSchema>;
+
 const courseLessonSchema = z.object({
   id: z.string(),
   title: z.string().nonempty({ message: 'Campo obrigatório' }),

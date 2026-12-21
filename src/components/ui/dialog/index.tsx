@@ -6,7 +6,7 @@ import {
   DialogTrigger,
 } from './primitives';
 
-interface DialogProps {
+type DialogProps = {
   open?: boolean;
   setOpen?: (open: boolean) => void;
   title?: string;
@@ -15,7 +15,7 @@ interface DialogProps {
   width?: string;
   height?: string;
   preventOutsideClick?: boolean;
-}
+};
 
 export const Dialog = ({
   open,
