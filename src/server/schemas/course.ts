@@ -1,12 +1,34 @@
 import { CourseDifficulty } from '@/generated/prisma';
 import { z } from 'zod';
 
+export const lessonSchema = z.object({
+  title: z.string().nonempty({ message: 'Campo obrigatório' }),
+  description: z.string().nonempty({ message: 'Campo obrigatório' }),
+  videoId: z.string().nonempty({ message: 'Campo obrigatório' }),
+  durationInMs: z.coerce.number().min(1, { message: 'Campo obrigatório' }),
+});
+
+//export type LessonFormData = z.infer<typeof lessonSchema>;
+export type LessonFormData = z.input<typeof lessonSchema>;
+export type LessonFormOutput = z.output<typeof lessonSchema>;
+
+export const lessonSchemaItem = lessonSchema.extend({
+  id: z.string(),
+});
+
+export type LessonFormItem = z.infer<typeof lessonSchemaItem>;
+
 export const moduleSchema = z.object({
   title: z.string().nonempty({ message: 'Campo obrigatório' }),
   description: z.string().nonempty({ message: 'Campo obrigatório' }),
 });
 
+export const moduleSchemaItem = moduleSchema.extend({
+  id: z.string(),
+});
+
 export type ModuleFormData = z.infer<typeof moduleSchema>;
+export type ModuleFormItem = z.infer<typeof moduleSchemaItem>;
 
 const courseLessonSchema = z.object({
   id: z.string(),

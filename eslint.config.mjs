@@ -16,6 +16,15 @@ const eslintConfig = [
       '@typescript-eslint/no-explicit-any': 'off',
     },
   }),
+  {
+    ignores: [
+      'node_modules/**',
+      '.next/**',
+      'dist/**',
+      'build/**',
+      'coverage/**',
+    ],
+  },
 ];
 
 export default eslintConfig;

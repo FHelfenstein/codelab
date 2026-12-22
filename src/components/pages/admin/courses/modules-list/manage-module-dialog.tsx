@@ -5,22 +5,32 @@ import { Form } from '@/components/ui/form/primitives';
 import {
   CreateCourseFormData,
   ModuleFormData,
+  ModuleFormItem,
   moduleSchema,
 } from '@/server/schemas/course';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useFormContext } from 'react-hook-form';
 import { createId } from '@paralleldrive/cuid2';
+import { useEffect } from 'react';
 
 type ManageModuleDialogProps = {
   open: boolean;
   setOpen: (open: boolean) => void;
+  initialData?: ModuleFormItem | null;
+  setInitialData: (data: ModuleFormItem | null) => void;
 };
 
 export const ManageModuleDialog = ({
   open,
   setOpen,
+  initialData,
+  setInitialData,
 }: ManageModuleDialogProps) => {
-  const { getValues, setValue } = useFormContext<CreateCourseFormData>();
+  const {
+    getValues,
+    setValue,
+    reset: resetForm,
+  } = useFormContext<CreateCourseFormData>();
 
   const form = useForm<ModuleFormData>({
     resolver: zodResolver(moduleSchema),
@@ -30,13 +40,42 @@ export const ManageModuleDialog = ({
     },
   });
 
-  const isEditing = false;
+  const isEditing = !!initialData;
 
-  const { handleSubmit } = form;
+  const { handleSubmit, reset } = form;
+
+  useEffect(() => {
+    if (open && initialData) {
+      reset(initialData);
+    }
+  }, [open, initialData, reset]);
+
+  useEffect(() => {
+    if (!open) {
+      reset({ title: '', description: '' });
+      setInitialData(null);
+    }
+  }, [open, setInitialData, reset]);
 
   const onSubmit = (data: ModuleFormData) => {
     const modules = getValues('modules');
 
+    /**Edição dos dados */
+    if (isEditing) {
+      const updateModules = modules.map(mod => {
+        if (mod.id === initialData.id) {
+          return { ...mod, ...data };
+        }
+
+        return mod; /**caso não for o id do módulo que está sendo atualizado retorno o mod  */
+      });
+      setValue('modules', updateModules, { shouldValidate: true });
+      resetForm(getValues());
+      setOpen(false);
+      return;
+    }
+
+    /**Inserção dos dados */
     modules.push({
       ...data,
       id: createId(),
@@ -44,15 +83,14 @@ export const ManageModuleDialog = ({
       lessons: [],
     });
 
-    console.log(modules);
-
-    setValue('modules', modules, { shouldDirty: true });
+    setValue('modules', modules, { shouldValidate: true });
+    resetForm(getValues());
     setOpen(false);
   };
 
   return (
     <Dialog
-      title='Adicionar Módulo'
+      title={isEditing ? 'Editar Módulo' : 'Adicionar Módulo'}
       open={open}
       setOpen={setOpen}
       width='500px'
