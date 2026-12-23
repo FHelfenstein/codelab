@@ -1,0 +1,42 @@
+Introdução:
+Este documento tem por objetivo demonstrar de forma prática e resumida a configuração em nuvem com a ferramenta CloudfareR2 , e como criar e implantar o upload de arquivos em seu projeto.
+
+1. O link que contêm a documentação do CloudfareR2 é https://www.cloudflare.com/pt-br/products/r2/
+2. Caso você não tenha ainda uma conta , precisa cadastrar informando também os dados de um cartão de crédito válido , caso no futuro deseje adquirir plano pago
+3. Após cadastro de conta e verificação de email com sucesso você é direcionado ao Dashboard do CloudflareR2 , criar o bucket pressionando o botão Criar Bucket Name
+4. Informar o nome de um Bucket válido , neste projeto como exemplo foi informado o nome "codelab-dev" , após criado voltar para a Overview R2 Object Storage
+5. Criar as váriáveis de ambiente no seu arquivo .env conforme lista abaixo:
+    CLOUDFLARE_ACCOUNT_ID = ""
+    CLOUDFLARE_ACCESS_ID = ""
+    CLOUDFLARE_ACCESS_KEY = ""
+    CLOUDFLARE_R2_BUCKET_NAME = ""
+    CLOUDFLARE_FILE_BASE_PATH = ""
+
+6. A variável de ambiente CLOUDFLARE_ACCOUNT_ID é pego na opção Settings , copiar a hash antes de ".r2" , e informar no arquivo .env
+7. A variável de ambiente CLOUDFLARE_R2_BUCKET_NAME é o nome do Bucket que foi dado, neste exemplo foi "codelab-dev"
+8. As variáveis de ambiente CLOUDFLARE_ACCESS_ID e CLOUDFLARE_ACCESS_KEY (credenciais de acesso) , deve ser selecionado a opção Manage API Tokens , é aberto nova tela aonde deve ser pressionado o botão Create Account API Token
+   realizar a configuração e ao final pressionar o botão que confirma a criação da chave API TOKEN , pegar o ACCESS_ID e ACCESS_KEY e informar nas variáveis de ambiente.
+9. Para finalizar a configuração , voltar para a Overview R2 Object Storage , selecionar o Bucket name e depois selecionar a opção Settings , na opção Public Development URL , pressionar o botão Enabled.
+   Sera aberta um modal , nesse modal precisa digitar a palavra Allow e confirmar no botão Allow , ao finalizar esse processo é disponibilizado uma URL em ambiente de desenvolvimento para fazer o upload.
+
+   Importante: Quando for fazer o deploy da aplicação para o ambiente de produção , precisa ser informado nesse campo o seu domínio.
+
+10. Finalizando essa configuração , precisa configurar no arquivo next.config.ts , a URL de desenvolvimento para que seja possível fazer o upload em tempo de execução , abaixo exemplo da configuração:
+
+    images: {
+    remotePatterns: [
+      {
+        hostname: 'pub-217574ab52b248b8935196c38f06ce45.r2.dev',
+      },
+    ],
+  },
+
+11. Instalar o pacote npm da aws , comando: npm i @aws-sdk/client-s3 , criar uma server action , importar os pacotes e desenvolver a lógica necessária para realizar o upload , neste projeto na pasta /actions/upload.ts
+    tem um exemplo de como realizar esse upload. A gravação da URL do arquivo gerada realizando o upload está na pasta /actions/course.ts
+
+12. Dados da minha conta no CloudflareR2
+  e-Mail: fc2con@gmail.com
+  senha.: HelFer@155!
+
+
+

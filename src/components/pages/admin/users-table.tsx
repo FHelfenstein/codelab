@@ -6,6 +6,7 @@ import { columns } from '@/components/ui/data-table/users/columns';
 import { Input } from '@/components/ui/input';
 import { formatName } from '@/lib/utils';
 import { useMemo, useState } from 'react';
+import { SendNotificationDialog } from './send-notification-dialog';
 
 type UsersTableProps = {
   users: AdminUser[];
@@ -13,6 +14,7 @@ type UsersTableProps = {
 
 export const UsersTable = ({ users }: UsersTableProps) => {
   const [search, setSearch] = useState('');
+  const [showNotificationDialog, setShowNotificationDialog] = useState(false);
 
   const filteredUsers = useMemo(() => {
     return users.filter(user => {
@@ -38,10 +40,17 @@ export const UsersTable = ({ users }: UsersTableProps) => {
           onChange={({ target }) => setSearch(target.value)}
         />
 
-        <Button onClick={() => {}}>Enviar Notificação</Button>
+        <Button onClick={() => setShowNotificationDialog(true)}>
+          Enviar Notificação
+        </Button>
       </div>
 
       <DataTable columns={columns} data={filteredUsers} />
+
+      <SendNotificationDialog
+        open={showNotificationDialog}
+        setOpen={setShowNotificationDialog}
+      />
     </>
   );
 };
