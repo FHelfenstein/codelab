@@ -140,11 +140,17 @@ export const CourseForm = () => {
             label='Descrição curta (opcional)'
             placeholder='Informe uma descrição resumida.'
           />
-          <InputField name='price' label='Preço' placeholder='100,00' />
+          <InputField
+            name='price'
+            label='Preço'
+            placeholder='100,00'
+            type='number'
+          />
           <InputField
             name='discountPrice'
             label='Preço promocional (opcional)'
             placeholder='Preço promocional'
+            type='number'
           />
           <FormField name='tagIds' label='Tags'>
             {() => (

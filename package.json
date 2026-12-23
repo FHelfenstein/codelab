@@ -16,6 +16,7 @@
     "@base-ui/react": "^1.10.0",
     "@clerk/localizations": "^3.18.0",
     "@clerk/nextjs": "^7.10.10",
+    "@hello-pangea/dnd": "^18.0.1",
     "@hookform/resolvers": "^7.0.13",
     "@paralleldrive/cuid2": "^3.3.0",
     "@prisma/client": "^6.6.0",

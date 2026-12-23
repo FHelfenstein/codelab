@@ -7,23 +7,29 @@ import { Form } from '@/components/ui/form/primitives';
 import {
   CreateCourseFormData,
   LessonFormData,
+  LessonFormItem,
   LessonFormOutput,
   lessonSchema,
 } from '@/server/schemas/course';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createId } from '@paralleldrive/cuid2';
+import { useEffect } from 'react';
 import { useForm, useFormContext } from 'react-hook-form';
 
 type ManageLessonDialogProps = {
   open: boolean;
   setOpen: (open: boolean) => void;
   moduleIndex: number;
+  initialData?: LessonFormItem | null;
+  setInitialData: (lesson: LessonFormItem | null) => void;
 };
 
 export const ManageLessonDialog = ({
   open,
   setOpen,
   moduleIndex,
+  initialData,
+  setInitialData,
 }: ManageLessonDialogProps) => {
   const {
     getValues,
@@ -41,20 +47,49 @@ export const ManageLessonDialog = ({
     },
   });
 
-  const { handleSubmit } = form;
+  const { handleSubmit, reset } = form;
 
-  //TODO: Alterar essa propriedade depois
-  const isEditing = false;
+  const isEditing = !!initialData;
+
+  useEffect(() => {
+    if (open && initialData) {
+      reset(initialData);
+    }
+  }, [open, reset, initialData]);
+
+  useEffect(() => {
+    if (!open) {
+      reset({
+        title: '',
+        description: '',
+        videoId: '',
+        durationInMs: 0,
+      });
+      setInitialData(null);
+    }
+  }, [open, reset, setInitialData]);
 
   const onSubmit = (data: LessonFormOutput) => {
     const modules = getValues('modules');
 
-    // TODO: edit lesson
-    modules[moduleIndex].lessons.push({
-      ...data,
-      id: createId(),
-      order: 1,
-    });
+    /**Edição de dados */
+    if (isEditing) {
+      modules[moduleIndex].lessons = modules[moduleIndex].lessons.map(
+        lesson => {
+          if (lesson.id === initialData.id) {
+            return { ...lesson, ...data };
+          }
+          return lesson;
+        },
+      );
+    } else {
+      /**Inserção de dados */
+      modules[moduleIndex].lessons.push({
+        ...data,
+        id: createId(),
+        order: 1,
+      });
+    }
 
     setValue('modules', modules, { shouldValidate: true });
     resetForm(getValues());
