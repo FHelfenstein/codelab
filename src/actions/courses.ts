@@ -8,6 +8,8 @@ import {
 } from '@/server/schemas/course';
 import slugify from 'slugify';
 import { revalidatePath } from 'next/cache';
+import { CourseStatus } from '@/generated/prisma';
+import { deleteFile } from './upload';
 
 type GetCoursesPayload = {
   query?: string;
@@ -207,4 +209,51 @@ export const createCourse = async (rawData: CreateCourseFormData) => {
   revalidatePath('/admin/courses');
 
   return course;
+};
+
+type updateCourseStatusPayload = {
+  courseId: string;
+  status: CourseStatus;
+};
+
+export const updateCourseStatus = async ({
+  courseId,
+  status,
+}: updateCourseStatusPayload) => {
+  const isAdmin = true;
+
+  if (!isAdmin) throw new Error('Unauthorized');
+
+  const course = await prisma.course.update({
+    where: {
+      id: courseId,
+    },
+    data: { status },
+  });
+
+  revalidatePath('/');
+  revalidatePath('/admin/courses');
+
+  return course;
+};
+
+export const deleteCourse = async (courseId: string) => {
+  const isAdmin = true;
+
+  if (!isAdmin) throw new Error('Unauthorized');
+
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+  });
+
+  if (!course) throw new Error('Course not found');
+
+  await prisma.course.delete({
+    where: { id: courseId },
+  });
+
+  await deleteFile(course.thumbnail);
+
+  revalidatePath('/');
+  revalidatePath('/admin/courses');
 };

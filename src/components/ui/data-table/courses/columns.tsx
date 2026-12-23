@@ -1,14 +1,12 @@
 'use client';
 
 import { createColumnHelper } from '@tanstack/react-table';
-
 import { type DataTableFeatures } from '../data-table-features';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip } from '../../tooltip';
 import { formatPrice, formatStatus } from '@/lib/utils';
 import { format } from 'date-fns';
-import { Button } from '../../button';
-import { Pencil, Send, Trash } from 'lucide-react';
+import { CourseActions } from '@/components/pages/admin/courses-actions';
 
 // Use `accessor` for data columns and `display` for columns without one.
 const columnHelper = createColumnHelper<
@@ -19,9 +17,6 @@ const columnHelper = createColumnHelper<
 export const columns = columnHelper.columns([
   columnHelper.accessor('title', {
     header: 'Título',
-  }),
-  columnHelper.accessor('description', {
-    header: 'Descrição',
   }),
   columnHelper.accessor('tags', {
     header: 'Tags',
@@ -46,7 +41,6 @@ export const columns = columnHelper.columns([
       );
     },
   }),
-
   columnHelper.accessor('price', {
     header: 'Preço',
     cell: ({ row }) => {
@@ -93,26 +87,8 @@ export const columns = columnHelper.columns([
   }),
   columnHelper.accessor('actions', {
     header: '',
-    cell: () => {
-      return (
-        <div className='flex flex-row items-center gap-2 justify-end'>
-          <Tooltip content='Alterar status para publicado'>
-            <Button variant='outline' size='icon'>
-              <Send />
-            </Button>
-          </Tooltip>
-          <Tooltip content='Editar curso'>
-            <Button variant='outline' size='icon'>
-              <Pencil />
-            </Button>
-          </Tooltip>
-          <Tooltip content='Excluir curso'>
-            <Button variant='outline' size='icon'>
-              <Trash />
-            </Button>
-          </Tooltip>
-        </div>
-      );
+    cell: ({ row }) => {
+      return <CourseActions course={row.original} />;
     },
   }),
 ]);
