@@ -54,8 +54,8 @@ export type CreateCourseModulePayload = z.infer<typeof courseModuleSchema>;
 const courseSchema = z.object({
   title: z.string().nonempty({ message: 'Campo obrigatório' }),
   shortDescription: z.string().optional(),
-  price: z.number().min(1, { message: 'Campo obrigatório' }),
-  discountPrice: z.number().optional(),
+  price: z.coerce.number().min(1, { message: 'Campo obrigatório' }),
+  discountPrice: z.coerce.number().optional(),
   description: z.string().nonempty({ message: 'Campo obrigatório' }),
   difficulty: z.nativeEnum(CourseDifficulty, { message: 'Campo obrigatório' }),
   tagIds: z
@@ -79,4 +79,7 @@ export const updateCourseSchema = courseSchema.extend({
   /**Schema dos formulários */
 }
 export type CreateCourseFormData = z.infer<typeof createCourseSchema>;
+export type CreateCourseFormInput = z.input<typeof createCourseSchema>;
+
+export type UpdateCourseFormInput = z.input<typeof updateCourseSchema>;
 export type UpdateCourseFormData = z.infer<typeof updateCourseSchema>;

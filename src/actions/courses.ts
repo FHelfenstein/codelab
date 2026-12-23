@@ -2,7 +2,12 @@
 
 import { prisma } from '@/lib/prisma';
 import { getUser } from './user';
-import { CreateCourseFormData } from '@/server/schemas/course';
+import {
+  CreateCourseFormData,
+  createCourseSchema,
+} from '@/server/schemas/course';
+import slugify from 'slugify';
+import { revalidatePath } from 'next/cache';
 
 type GetCoursesPayload = {
   query?: string;
@@ -149,5 +154,57 @@ export const createCourse = async (rawData: CreateCourseFormData) => {
 
   if (!isAdmin) throw new Error('Unauthorized');
 
-  console.log(rawData);
+  const data = createCourseSchema.parse(rawData);
+
+  const rawSlug = slugify(data.title, {
+    lower: true,
+    strict: true,
+  });
+
+  const slugCount = await prisma.course.count({
+    where: {
+      slug: {
+        startsWith: rawSlug,
+      },
+    },
+  });
+
+  const slug = slugCount > 0 ? `${rawSlug}-${slugCount + 1}` : rawSlug;
+
+  const course = await prisma.course.create({
+    data: {
+      title: data.title,
+      shortDescription: data.shortDescription,
+      description: data.description,
+      price: data.price,
+      discountPrice: data.discountPrice,
+      difficulty: data.difficulty,
+      slug,
+      status: 'DRAFT',
+      thumbnail: '',
+      tags: {
+        connect: data.tagIds.map(id => ({ id })),
+      },
+      modules: {
+        create: data.modules.map(mod => ({
+          title: mod.title,
+          description: mod.description,
+          order: mod.order,
+          lessons: {
+            create: mod.lessons.map(lesson => ({
+              title: lesson.title,
+              description: lesson.description,
+              videoId: lesson.videoId,
+              durationInMs: lesson.durationInMs,
+              order: lesson.order,
+            })),
+          },
+        })),
+      },
+    },
+  });
+
+  revalidatePath('/admin/courses');
+
+  return course;
 };

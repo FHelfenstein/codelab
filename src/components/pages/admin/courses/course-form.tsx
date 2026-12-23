@@ -5,6 +5,7 @@ import { InputField } from '@/components/ui/form/input-field';
 import { Form } from '@/components/ui/form/primitives';
 import {
   CreateCourseFormData,
+  CreateCourseFormInput,
   createCourseSchema,
 } from '@/server/schemas/course';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -14,7 +15,11 @@ import MultipleSelector, { Option } from '@/components/ui/multiple-selector';
 import { FormField } from '@/components/ui/form/field';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/constants/query-keys';
-import { createCourseTag, getCourseTags } from '@/actions/courses';
+import {
+  createCourse,
+  createCourseTag,
+  getCourseTags,
+} from '@/actions/courses';
 import { useMemo } from 'react';
 import { SelectField } from '@/components/ui/form/select-field';
 import { formatDifficulty } from '@/lib/utils';
@@ -23,18 +28,21 @@ import { Button } from '@/components/ui/button';
 import { Dropzone } from '@/components/ui/dropzone';
 import { Editor } from '@/components/ui/editor';
 import { ModulesList } from './modules-list';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
 export const CourseForm = () => {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const isEditing = false;
 
-  const form = useForm<CreateCourseFormData>({
+  const form = useForm<CreateCourseFormInput, unknown, CreateCourseFormData>({
     resolver: zodResolver(createCourseSchema),
     defaultValues: {
       title: '',
       shortDescription: '',
       price: 0,
-      discountPrice: undefined,
+      discountPrice: '' as unknown as number,
       description: '',
       difficulty: 'EASY',
       thumbnail: undefined,
@@ -56,6 +64,21 @@ export const CourseForm = () => {
       setValue('tagIds', [...tagIds, newTag.id], { shouldValidate: true });
     },
   });
+
+  const { mutate: handleCreateCourse, isPending: isCreatingCourse } =
+    useMutation({
+      mutationFn: createCourse,
+      onSuccess: () => {
+        toast.success('Curso criado com sucesso!');
+        router.push('/admin/courses');
+      },
+      onError: error => {
+        console.log(error);
+        toast.error(
+          'Ocorreu um erro ao criar o curso, Tente novamente mais tarde.',
+        );
+      },
+    });
 
   const { data: tagsData } = useQuery({
     queryKey: queryKeys.courseTags,
@@ -109,7 +132,19 @@ export const CourseForm = () => {
   };
 
   const onSubmit = (data: CreateCourseFormData) => {
-    console.log(data);
+    const dataWithOrder: CreateCourseFormData = {
+      ...data,
+      modules: data.modules.map((mod, index) => ({
+        ...mod,
+        order: index + 1,
+        lessons: mod.lessons.map((lesson, index) => ({
+          ...lesson,
+          order: index + 1,
+        })),
+      })),
+    };
+
+    handleCreateCourse(dataWithOrder);
   };
 
   return (
@@ -195,7 +230,7 @@ export const CourseForm = () => {
           <ModulesList />
 
           <div className='col-span-full flex justify-end'>
-            <Button type='submit' disabled={undefined}>
+            <Button type='submit' disabled={isCreatingCourse}>
               {isEditing ? 'Salvar alterações' : 'Criar curso'}
             </Button>
           </div>
