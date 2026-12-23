@@ -10,6 +10,7 @@ import slugify from 'slugify';
 import { revalidatePath } from 'next/cache';
 import { CourseStatus } from '@/generated/prisma';
 import { deleteFile } from './upload';
+import { uploadFile } from './upload';
 
 type GetCoursesPayload = {
   query?: string;
@@ -173,6 +174,11 @@ export const createCourse = async (rawData: CreateCourseFormData) => {
 
   const slug = slugCount > 0 ? `${rawSlug}-${slugCount + 1}` : rawSlug;
 
+  const { url: thumbnailUrl } = await uploadFile({
+    file: data.thumbnail,
+    path: 'courses-thumbnails',
+  });
+
   const course = await prisma.course.create({
     data: {
       title: data.title,
@@ -183,7 +189,7 @@ export const createCourse = async (rawData: CreateCourseFormData) => {
       difficulty: data.difficulty,
       slug,
       status: 'DRAFT',
-      thumbnail: '',
+      thumbnail: thumbnailUrl,
       tags: {
         connect: data.tagIds.map(id => ({ id })),
       },

@@ -1,5 +1,8 @@
 'use server';
-/*
+
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { createId } from '@paralleldrive/cuid2';
+
 const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const CLOUDFLARE_ACCESS_ID = process.env.CLOUDFLARE_ACCESS_ID;
 const CLOUDFLARE_ACCESS_KEY = process.env.CLOUDFLARE_ACCESS_KEY;
@@ -15,7 +18,51 @@ if (
 ) {
   throw new Error('Cloudflare credentials are not set');
 }
-*/
+
+const S3 = new S3Client({
+  region: 'auto',
+  endpoint: `https://${CLOUDFLARE_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+  credentials: {
+    accessKeyId: CLOUDFLARE_ACCESS_ID,
+    secretAccessKey: CLOUDFLARE_ACCESS_KEY,
+  },
+});
+
+type UploadFileParams = {
+  file: File;
+  path: string;
+};
+
+export const uploadFile = async ({ file, path }: UploadFileParams) => {
+  const fileName = file.name;
+  const fileId = createId();
+  const size = file.size;
+  const fileType = file.type;
+
+  const fileMaxSize = 1024 * 1024 * 5; // 5MB
+
+  if (size > fileMaxSize) {
+    throw new Error('File size is too large');
+  }
+
+  const objectKey = `${path}/${fileId}-${fileName}`;
+
+  const cmd = new PutObjectCommand({
+    Bucket: CLOUDFLARE_R2_BUCKET_NAME,
+    Key: objectKey,
+    ContentLength: size,
+    ContentType: fileType,
+    Body: Buffer.from(await file.arrayBuffer()),
+  });
+
+  await S3.send(cmd);
+
+  const fileUrl = `${CLOUDFLARE_FILE_BASE_PATH}/${objectKey}`;
+
+  return {
+    url: fileUrl,
+  };
+};
 
 export const deleteFile = async (url: string) => {
   // TODO: Implementar o deleteFile
