@@ -31,6 +31,12 @@ export const NotificationsPopover = () => {
 
   const allNotifications = notifications ?? [];
 
+  const unreadNotifications = allNotifications.filter(
+    notification => !notification.readAt,
+  );
+
+  const hasUnreadNotifications = !!unreadNotifications.length;
+
   useEffect(() => {
     if (!!notifications) {
       const unreadLenght = notifications.filter(item => !item.readAt).length;
@@ -38,12 +44,6 @@ export const NotificationsPopover = () => {
       if (unreadLenght <= 0) setTab('all');
     }
   }, [notifications]);
-
-  const unreadNotifications = allNotifications.filter(
-    notification => !notification.readAt,
-  );
-
-  const hasUnreadNotifications = !!unreadNotifications.length;
 
   const { mutate: handleMarkAllAsRead } = useMutation({
     mutationFn: readAllNotifications,

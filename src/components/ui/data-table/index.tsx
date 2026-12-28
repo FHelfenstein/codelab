@@ -17,11 +17,13 @@ import { Pagination } from './pagination';
 interface DataTableProps<TData extends RowData> {
   columns: ColumnDef<DataTableFeatures, TData>[];
   data: TData[];
+  pagination?: boolean;
 }
 
 export function DataTable<TData extends RowData>({
   columns,
   data,
+  pagination = true,
 }: DataTableProps<TData>) {
   const table = useTable({
     features,
@@ -82,7 +84,7 @@ export function DataTable<TData extends RowData>({
         </Table>
       </div>
 
-      <Pagination table={table} />
+      {pagination && <Pagination table={table} />}
     </>
   );
 }
