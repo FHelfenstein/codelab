@@ -7,6 +7,7 @@ import { deleteCourse, updateCourseStatus } from '@/actions/courses';
 import { Tooltip } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { AlertDialog } from '@/components/ui/alert-dialog';
+import Link from 'next/link';
 
 interface CourseActionsProps {
   course: CourseWithTagsAndModules;
@@ -64,9 +65,11 @@ export function CourseActions({ course }: CourseActionsProps) {
       </Tooltip>
 
       <Tooltip content='Editar curso'>
-        <Button variant='outline' size='icon'>
-          <Pencil />
-        </Button>
+        <Link passHref href={`/admin/courses/edit/${course.id}`}>
+          <Button variant='outline' size='icon'>
+            <Pencil />
+          </Button>
+        </Link>
       </Tooltip>
 
       <Tooltip content='Excluir curso'>

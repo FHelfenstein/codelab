@@ -1,6 +1,10 @@
 'use server';
 
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import {
+  S3Client,
+  PutObjectCommand,
+  DeleteObjectCommand,
+} from '@aws-sdk/client-s3';
 import { createId } from '@paralleldrive/cuid2';
 
 const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -65,6 +69,12 @@ export const uploadFile = async ({ file, path }: UploadFileParams) => {
 };
 
 export const deleteFile = async (url: string) => {
-  // TODO: Implementar o deleteFile
-  console.log('SERVER ACTION - Implementar o deleteFile: ', url);
+  const objectKey = url.split(`${CLOUDFLARE_FILE_BASE_PATH}/`)[1];
+
+  const cmd = new DeleteObjectCommand({
+    Bucket: CLOUDFLARE_R2_BUCKET_NAME,
+    Key: objectKey,
+  });
+
+  await S3.send(cmd);
 };

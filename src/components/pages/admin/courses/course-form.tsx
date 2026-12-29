@@ -17,24 +17,47 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/constants/query-keys';
 import {
   createCourse,
+  createCourseModules,
   createCourseTag,
+  deleteCourseLessons,
+  deleteCourseModules,
   getCourseTags,
+  revalidateCourseDetails,
+  updateCourse,
+  updateCourseModules,
 } from '@/actions/courses';
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SelectField } from '@/components/ui/form/select-field';
-import { formatDifficulty } from '@/lib/utils';
+import { formatDifficulty, urlToFile } from '@/lib/utils';
 import { CourseDifficulty } from '@/generated/prisma';
 import { Button } from '@/components/ui/button';
 import { Dropzone } from '@/components/ui/dropzone';
 import { Editor } from '@/components/ui/editor';
 import { ModulesList } from './modules-list';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { dequal } from 'dequal';
 
-export const CourseForm = () => {
+type CourseFormInitialData = Omit<CreateCourseFormData, 'thumbnail'> & {
+  thumbnailUrl: string;
+};
+
+type CourseFormProps = {
+  initialData?: CourseFormInitialData;
+};
+
+export const CourseForm = ({ initialData }: CourseFormProps) => {
   const queryClient = useQueryClient();
   const router = useRouter();
-  const isEditing = false;
+  const params = useParams();
+
+  const courseId = params.courseId as string;
+
+  const isEditing = !!initialData;
+  const [initialDataIsSet, setInitialDataIsSet] =
+    useState(
+      false,
+    ); /**Recurso utilizado porque o componente Tip-Tap em modo de edição não está carregando os dados. */
 
   const form = useForm<CreateCourseFormInput, unknown, CreateCourseFormData>({
     resolver: zodResolver(createCourseSchema),
@@ -51,11 +74,37 @@ export const CourseForm = () => {
     },
   });
 
-  const { handleSubmit, setValue, watch } = form;
+  const {
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { dirtyFields },
+  } = form;
+
+  /**Hook que memoriza função evitando re-renderizações */
+  const setInitialData = useCallback(
+    async (data: CourseFormInitialData) => {
+      const thumbnailFile = await urlToFile(data.thumbnailUrl);
+
+      reset({
+        ...data,
+        thumbnail: thumbnailFile,
+      });
+
+      setInitialDataIsSet(true);
+    },
+    [reset],
+  );
+
+  useEffect(() => {
+    if (initialData) setInitialData(initialData);
+  }, [initialData, setInitialData]);
 
   const tagIds =
     watch('tagIds'); /**pega em tempo real todos os Id´s de tag´s */
 
+  /**Processo Mutation que cria os registros de tags */
   const { mutate: handleCreateTag, isPending: isAddtingTag } = useMutation({
     mutationFn: createCourseTag,
     onSuccess: newTag => {
@@ -65,6 +114,7 @@ export const CourseForm = () => {
     },
   });
 
+  /**Processo Mutation que cria o curso */
   const { mutate: handleCreateCourse, isPending: isCreatingCourse } =
     useMutation({
       mutationFn: createCourse,
@@ -80,6 +130,76 @@ export const CourseForm = () => {
       },
     });
 
+  /**Processo mutation  que atualiza o curso e toda sua estrutura filha */
+  const { mutate: handleUpdateCourse, isPending: isUpdatingCourse } =
+    useMutation({
+      mutationFn: async (data: CreateCourseFormData) => {
+        if (!initialData) return;
+
+        await updateCourse({
+          id: courseId,
+          ...data,
+          thumbnail: dirtyFields.thumbnail ? data.thumbnail : undefined,
+        });
+
+        const isModulesUpdated = !dequal(initialData.modules, data.modules);
+
+        if (!isModulesUpdated) {
+          await revalidateCourseDetails(courseId);
+          return;
+        }
+
+        const removedModules = initialData.modules.filter(
+          mod => !data.modules.find(m => m.id === mod.id),
+        );
+        const allLessons = data.modules.flatMap(mod => mod.lessons);
+        const allInitialLessons = initialData.modules.flatMap(
+          mod => mod.lessons,
+        );
+        const removedLessons = allInitialLessons.filter(
+          lesson => !allLessons.find(l => l.id === lesson.id),
+        );
+
+        const modulesToCreate = data.modules.filter(
+          mod => !initialData.modules.find(m => m.id === mod.id),
+        );
+        const modulesToUpdate = data.modules.filter(
+          mod =>
+            !removedModules.find(m => m.id === mod.id) &&
+            !modulesToCreate.find(l => l.id === mod.id),
+        );
+
+        if (!!removedLessons.length) {
+          await deleteCourseLessons(removedLessons.map(lesson => lesson.id));
+        }
+
+        if (!!removedModules.length) {
+          await deleteCourseModules(removedModules.map(mod => mod.id));
+        }
+
+        if (!!modulesToCreate.length) {
+          await createCourseModules(courseId, modulesToCreate);
+        }
+
+        if (!!modulesToUpdate.length) {
+          await updateCourseModules(modulesToUpdate);
+        }
+
+        await revalidateCourseDetails(courseId);
+      },
+      onSuccess: () => {
+        toast.success('Curso atualizado com sucesso!');
+        router.push('/admin/courses');
+      },
+      onError: error => {
+        console.error(error);
+        toast.error(
+          'Ocorreu um erro ao atualizar o curso, Tente novamente mais tarde.',
+        );
+      },
+    });
+
+  /**Query que retorno as tag´s de um determinado curso */
   const { data: tagsData } = useQuery({
     queryKey: queryKeys.courseTags,
     queryFn: () => getCourseTags(),
@@ -144,6 +264,11 @@ export const CourseForm = () => {
       })),
     };
 
+    if (isEditing) {
+      handleUpdateCourse(dataWithOrder);
+      return;
+    }
+
     handleCreateCourse(dataWithOrder);
   };
 
@@ -152,9 +277,13 @@ export const CourseForm = () => {
       <BackButton />
 
       <div>
-        <h1 className='text-2xl font-bold'>Criar curso</h1>
+        <h1 className='text-2xl font-bold'>
+          {isEditing ? 'Editar curso' : 'Criar curso'}
+        </h1>
         <p className='text-muted-foreground mt-2'>
-          Preencha o formulário abaixo para adicionar um novo curso
+          {isEditing
+            ? 'Edite o curso com as informações desejadas'
+            : 'Preencha o formulário abaixo para adicionar um novo curso'}
         </p>
       </div>
 
@@ -222,7 +351,11 @@ export const CourseForm = () => {
             className='col-span-full'
           >
             {({ field }) => (
-              <Editor value={field.value} onChange={field.onChange} />
+              <Editor
+                key={`editor-field-${initialDataIsSet}`}
+                value={field.value}
+                onChange={field.onChange}
+              />
             )}
           </FormField>
 
@@ -230,7 +363,10 @@ export const CourseForm = () => {
           <ModulesList />
 
           <div className='col-span-full flex justify-end'>
-            <Button type='submit' disabled={isCreatingCourse}>
+            <Button
+              type='submit'
+              disabled={isCreatingCourse || isUpdatingCourse}
+            >
               {isEditing ? 'Salvar alterações' : 'Criar curso'}
             </Button>
           </div>
