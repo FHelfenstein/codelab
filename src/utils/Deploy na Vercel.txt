@@ -22,6 +22,7 @@ e depois criar o projeto.
 10. Realizar o mesmo processo de trocar o endpoint do webhook do Asaas para
     URL de produção.......: https://codelab-108nmclwh-fc-2-con-sistemas.vercel.app/api/webhooks/asaas
                             https://codelab-nf8fj045t-fc-2-con-sistemas.vercel.app/api/webhooks/asaas
+                            https://codelab-q1v8wbxwp-fc-2-con-sistemas.vercel.app/
 
     URL de desenvolvimento: https://anaerobic-provoking-flagstick.ngrok-free.dev/api/webhooks/asaas
 
