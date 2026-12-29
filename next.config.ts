@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   allowedDevOrigins: [
     'anaerobic-provoking-flagstick.ngrok-free.dev',
-    'codelab-lilac-beta.vercel.app/',
+    'codelab-lilac-beta.vercel.app',
   ],
   images: {
     remotePatterns: [
