@@ -2,6 +2,8 @@ import { getRanking } from '@/actions/ranking';
 import { RankingTable } from '@/components/pages/ranking/ranking-table';
 import { Crown } from 'lucide-react';
 
+export const revalidate = 3600; // Revalidate at most every hour - revalida os dados da página de ranking de forma automática a cada 1 hora
+
 export default async function RankingPage() {
   const ranking = await getRanking();
 

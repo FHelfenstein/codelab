@@ -24,6 +24,7 @@ const eslintConfig = [
       'build/**',
       'coverage/**',
     ],
+    ignorePatterns: ['src/generated/**/*'],
   },
 ];
 
