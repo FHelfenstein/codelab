@@ -14,3 +14,13 @@ e depois criar o projeto.
 6. Ao finalizar a criação do projeto no NEON DB , pressionar o botão CONNECT para pegar a string de conexão do banco de dados e depois copiar essa string de conexão na variável de ambiente que diz respeito a DATABASE_URL
 
 7. Acompanhar o log de geração do DEPLOY se ele vai ser gerado corretamente
+
+8. Link vercel do aplicativo gerado: https://codelab-108nmclwh-fc-2-con-sistemas.vercel.app/ , verificar se vai abrir o projeto em produção
+
+9. Depois do dominio gerado pela Vercel , alterar o webhook do clerk para essa nova URL em substituição a URL do Ngrok , aqui no nosso exemplo alterado para https://codelab-108nmclwh-fc-2-con-sistemas.vercel.app/api/webhooks/clerk
+
+10. Realizar o mesmo processo de trocar o endpoint do webhook do Asaas para
+    URL de produção.......: https://codelab-108nmclwh-fc-2-con-sistemas.vercel.app/api/webhooks/asaas
+    URL de desenvolvimento: https://anaerobic-provoking-flagstick.ngrok-free.dev/api/webhooks/asaas
+
+11. Caso esteja utilizando o Clerk para autenticação ,precisa eliminar o usuário existente na opção USERS do Dashboard do Clerk para poder Entrar e criar uma nova conta no Aplicativo em produção com o novo banco de dados

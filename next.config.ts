@@ -2,7 +2,10 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   /* config options here */
-  allowedDevOrigins: ['anaerobic-provoking-flagstick.ngrok-free.dev'],
+  allowedDevOrigins: [
+    'anaerobic-provoking-flagstick.ngrok-free.dev',
+    'codelab-108nmclwh-fc-2-con-sistemas.vercel.app',
+  ],
   images: {
     remotePatterns: [
       {
