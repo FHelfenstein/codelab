@@ -1,0 +1,16 @@
+Como fazer o deploy da sua aplicação na Vercel ?
+
+1. Favor o commit de todo o projeto e criar um repositório no meu GitHub
+
+2. Entrar no site da Vercel , selecionar opção Novo projeto.
+
+3. Selecionar o projeto no GitHub que deseja importar , no nosso exemplo será o codelab
+
+4. Após importar o projeto do GitHub , configurar as variáveis de ambiente , no ambiente de produção
+
+5. Antes de criar o projeto e iniciar o DEPLOY configurar no nosso exemplo o banco de dados NEON DB , banco de dados postgres opensource , criar um novo projeto com o nome de CodeLab , selecionar a região Virgínia , postgres database,
+e depois criar o projeto.
+
+6. Ao finalizar a criação do projeto no NEON DB , pressionar o botão CONNECT para pegar a string de conexão do banco de dados e depois copiar essa string de conexão na variável de ambiente que diz respeito a DATABASE_URL
+
+7. Acompanhar o log de geração do DEPLOY se ele vai ser gerado corretamente

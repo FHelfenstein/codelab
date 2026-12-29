@@ -23,8 +23,8 @@ const eslintConfig = [
       'dist/**',
       'build/**',
       'coverage/**',
+      'src/generated/**/*',
     ],
-    ignorePatterns: ['src/generated/**/*'],
   },
 ];
 
