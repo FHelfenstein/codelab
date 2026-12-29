@@ -21,6 +21,8 @@ e depois criar o projeto.
 
 10. Realizar o mesmo processo de trocar o endpoint do webhook do Asaas para
     URL de produção.......: https://codelab-108nmclwh-fc-2-con-sistemas.vercel.app/api/webhooks/asaas
+                            https://codelab-nf8fj045t-fc-2-con-sistemas.vercel.app/api/webhooks/asaas
+
     URL de desenvolvimento: https://anaerobic-provoking-flagstick.ngrok-free.dev/api/webhooks/asaas
 
 11. Caso esteja utilizando o Clerk para autenticação ,precisa eliminar o usuário existente na opção USERS do Dashboard do Clerk para poder Entrar e criar uma nova conta no Aplicativo em produção com o novo banco de dados
